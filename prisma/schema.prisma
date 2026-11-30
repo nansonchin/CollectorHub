@@ -535,11 +535,13 @@ model Conversation {
   id                 String               @id @default(cuid())
   type               ConversationType     @default(DIRECT)
   directKey          String?              @unique
+  guildId            String?              @unique // GUILD 类型的对话属于哪个公会（一个公会只有一个聊天）
   lastMessageAt      DateTime?
   lastMessagePreview String?
   createdAt          DateTime             @default(now())
   members            ConversationMember[]
   messages           Message[]
+  guild              Guild?               @relation(fields: [guildId], references: [id], onDelete: Cascade)
 
   @@index([lastMessageAt])
 }
@@ -591,6 +593,7 @@ model Guild {
   createdAt             DateTime           @default(now())
   members               GuildMember[]
   joinRequests          GuildJoinRequest[]
+  conversation          Conversation? // 公会聊天
 
   @@index([createdAt])
 }
