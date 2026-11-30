@@ -19,6 +19,7 @@ export type ClientMessage = {
 type Props = {
   conversationId: string;
   viewerId: string;
+   kind: "DIRECT" | "GUILD";
   other: { id: string; name: string; banned: boolean };
   initialMessages: ClientMessage[];
   cards: { id: string; name: string; number: number }[];
@@ -45,6 +46,7 @@ export function MessageThread({
   conversationId,
   viewerId,
   other,
+  kind,
   initialMessages,
   cards,
 }: Props) {
@@ -205,6 +207,10 @@ export function MessageThread({
           return (
             <div key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[80%] ${mine ? "items-end" : "items-start"} flex flex-col`}>
+                {/* 群聊里要看得出每条消息是谁发的；私聊里对方只有一个人，不需要 */}
+                {kind === "GUILD" && !mine && (
+                  <p className="mb-0.5 px-2 text-xs font-semibold text-mute">{message.senderName}</p>
+                )}
                 <div
                   className={`rounded-3xl px-4 py-2.5 text-sm ${
                     mine ? "bg-ink text-white" : "bg-paper text-ink"
