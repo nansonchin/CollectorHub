@@ -120,6 +120,12 @@ export async function createGuild(userId: string, input: CreateGuildInput) {
       throw new GuildError("ALREADY_IN_GUILD");
     }
 
+    await tx.guildJoinRequest.deleteMany({ where: { userId } });
+
+    await tx.conversation.create({
+      data: { type: "GUILD", guildId: id, members: { create: [{ userId }] } },
+    });
+
     return { id };
   });
 }
@@ -289,6 +295,8 @@ export async function approveRequest(
     // if joinned guild, delete all the request from this person
     await tx.guildJoinRequest.deleteMany({ where: { userId: applicantId } });
 
+    await addToGuildChat(tx, guildId, applicantId);
+
     const guild = await tx.guild.findUniqueOrThrow({
       where: { id: guildId },
       select: { name: true },
@@ -346,6 +354,7 @@ export async function leaveGuild(userId: string) {
     await tx.guildMember.delete({
       where: { guildId_userId: { guildId: found.guildId, userId } },
     });
+    await removeFromGuildChat(tx, found.guildId, userId);
   });
 }
 
@@ -449,6 +458,7 @@ export async function removeUserFromGuilds(tx: Tx, userId: string) {
     await tx.guildMember.delete({
       where: { guildId_userId: { guildId: found.guildId, userId } },
     });
+    await removeFromGuildChat(tx, found.guildId, userId);
     return;
   }
 
@@ -475,6 +485,7 @@ export async function removeUserFromGuilds(tx: Tx, userId: string) {
   await tx.guildMember.delete({
     where: { guildId_userId: { guildId: found.guildId, userId } },
   });
+  await removeFromGuildChat(tx, found.guildId, userId);
   await notify(tx, {
     userId: successor.userId,
     type: "GUILD_ROLE_CHANGED",

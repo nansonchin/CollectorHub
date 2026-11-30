@@ -48,7 +48,12 @@ export default async function MessagesPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="flex items-center gap-2 font-semibold">
-                        {conversation.other?.name ?? "Unknown player"}
+                        {conversation.title}
+                         {conversation.isGuild && (
+                          <span className="rounded-md bg-gold-100 px-2 py-0.5 text-xs font-bold text-[#7a5a10]">
+                            Guild
+                          </span>
+                        )}
                         {conversation.unreadCount > 0 && (
                           <span className="rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-white">
                             {conversation.unreadCount}

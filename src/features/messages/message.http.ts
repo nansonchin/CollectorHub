@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { MessageError, MessageErrorCode } from "./message.service";
 
 const STATUS_BY_CODE: Record<MessageErrorCode, number> = {
-  USER_NOT_FOUND: 404,
+ USER_NOT_FOUND: 404,
   CONVERSATION_NOT_FOUND: 404,
   CANNOT_MESSAGE_SELF: 400,
   INVALID_CARD: 400,
+  INVALID_MESSAGE: 400,
   RECIPIENT_UNAVAILABLE: 409,
   MESSAGE_RATE_LIMIT: 429, // Too Many Requests
 };

@@ -114,6 +114,17 @@ export default async function GuildPage({ params }: Props) {
           )}
         </div>
       </header>
+      {
+        viewerRole && (
+          <Link
+            href={`/guilds/${guild.id}/chat`}
+            prefetch={false}
+            className={`mb-6 flex items-center justify-between gap-4 rounded-[28px] bg-white px-6 py-4 shadow-soft hover:bg-white/80 ${focusRing}`}
+          >  <span className="font-display text-lg font-bold">Open guild chat</span>
+          <span className="text-sm text-mute">Talk with all {members.length} members</span>
+          </Link>
+        )
+      }
       {viewerRole === "OWNER" && (
         <p className="mb-6 rounded-2xl bg-gold-100 px-5 py-3 text-sm text-[#7a5a10]">
           You are the owner. To leave, make another member the owner first, or

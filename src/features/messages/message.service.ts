@@ -1,6 +1,7 @@
 import { prisma } from "@/src/lib/prisma";
 import { MAX_MESSAGES_PER_MINUTE, PREVIEW_LENGTH } from "./messages.config";
 import type { SendMessageInput } from "./messages.schema";
+import { userName } from "../notifications/notifications.service";
 
 export type MessageErrorCode =
   | "USER_NOT_FOUND"
@@ -8,7 +9,8 @@ export type MessageErrorCode =
   | "CONVERSATION_NOT_FOUND"
   | "RECIPIENT_UNAVAILABLE"
   | "MESSAGE_RATE_LIMIT"
-  | "INVALID_CARD";
+  | "INVALID_CARD"
+  | "INVALID_MESSAGE";
 
 export class MessageError extends Error {
   constructor(public readonly code: MessageErrorCode) {
@@ -50,7 +52,10 @@ async function requireMembership(userId: string, conversationId: string) {
   return member;
 }
 
-export async function getOrCreateDirectConversation(userId: string, otherId: string) {
+export async function getOrCreateDirectConversation(
+  userId: string,
+  otherId: string,
+) {
   if (otherId === userId) throw new MessageError("CANNOT_MESSAGE_SELF");
 
   const other = await prisma.user.findUnique({
@@ -62,7 +67,9 @@ export async function getOrCreateDirectConversation(userId: string, otherId: str
   const [low, high] = [userId, otherId].sort();
   const directKey = `${low}:${high}`;
 
-  const existing = await prisma.conversation.findUnique({ where: { directKey } });
+  const existing = await prisma.conversation.findUnique({
+    where: { directKey },
+  });
   if (existing) return existing.id;
 
   const id = crypto.randomUUID();
@@ -81,7 +88,9 @@ export async function getOrCreateDirectConversation(userId: string, otherId: str
     }
   });
 
-  const conversation = await prisma.conversation.findUniqueOrThrow({ where: { directKey } });
+  const conversation = await prisma.conversation.findUniqueOrThrow({
+    where: { directKey },
+  });
   return conversation.id;
 }
 
@@ -92,16 +101,33 @@ export async function sendMessage(
 ) {
   await requireMembership(senderId, conversationId);
 
-  const other = await prisma.conversationMember.findFirst({
-    where: { conversationId, userId: { not: senderId } },
-    include: { user: { select: { bannedAt: true } } },
+  const conversation = await prisma.conversation.findUnique({
+    where: {
+      id: conversationId,
+    },
+    select: {
+      type: true,
+    },
   });
-  if (!other || other.user.bannedAt) throw new MessageError("RECIPIENT_UNAVAILABLE");
+
+  if (!conversation) throw new MessageError("CONVERSATION_NOT_FOUND");
+
+  if (conversation.type === "DIRECT") {
+    const other = await prisma.conversationMember.findFirst({
+      where: { conversationId, userId: { not: senderId } },
+      include: { user: { select: { bannedAt: true } } },
+    });
+    if (!other || other.user.bannedAt)
+      throw new MessageError("RECIPIENT_UNAVAILABLE");
+  } else if (input.type === "TRADE_INVITE") {
+    throw new MessageError("INVALID_MESSAGE");
+  }
 
   const recent = await prisma.message.count({
     where: { senderId, createdAt: { gte: new Date(Date.now() - 60_000) } },
   });
-  if (recent >= MAX_MESSAGES_PER_MINUTE) throw new MessageError("MESSAGE_RATE_LIMIT");
+  if (recent >= MAX_MESSAGES_PER_MINUTE)
+    throw new MessageError("MESSAGE_RATE_LIMIT");
 
   let body: string | null = null;
   let cardId: string | null = null;
@@ -122,8 +148,14 @@ export async function sendMessage(
     preview = "Invited you to trade";
   }
 
+  if (conversation.type === "GUILD") {
+    preview = `${await userName(prisma, senderId)}: ${preview}`.slice(
+      0,
+      PREVIEW_LENGTH + 24,
+    );
+  }
+
   return prisma.$transaction(async (tx) => {
-   
     await tx.$executeRaw`
       UPDATE "Conversation"
       SET "lastMessageAt" = NOW(), "lastMessagePreview" = ${preview}
@@ -146,7 +178,10 @@ export async function sendMessage(
   });
 }
 
-export async function markConversationRead(userId: string, conversationId: string) {
+export async function markConversationRead(
+  userId: string,
+  conversationId: string,
+) {
   const updated = await prisma.$executeRaw`
     UPDATE "ConversationMember"
     SET "unreadCount" = 0, "lastReadAt" = NOW()
@@ -184,8 +219,26 @@ export async function listMessages(
 export async function getThread(userId: string, conversationId: string) {
   const member = await prisma.conversationMember.findUnique({
     where: { conversationId_userId: { conversationId, userId } },
+    include: {
+      conversation: {
+        select: { type: true, guild: { select: { id: true, name: true } } },
+      },
+    },
   });
   if (!member) return null;
+
+  const messages = await listMessages(userId, conversationId);
+
+  if (member.conversation.type === "GUILD") {
+    const guild = member.conversation.guild;
+    if (!guild) return null;
+    return {
+      conversationId,
+      kind: "GUILD" as const,
+      other: { id: guild.id, name: guild.name, banned: false },
+      messages,
+    };
+  }
 
   const other = await prisma.conversationMember.findFirst({
     where: { conversationId, userId: { not: userId } },
@@ -193,11 +246,14 @@ export async function getThread(userId: string, conversationId: string) {
   });
   if (!other) return null;
 
-  const messages = await listMessages(userId, conversationId);
-
   return {
     conversationId,
-    other: { id: other.user.id, name: other.user.name, banned: other.user.bannedAt !== null },
+    kind: "DIRECT" as const,
+    other: {
+      id: other.user.id,
+      name: other.user.name,
+      banned: other.user.bannedAt !== null,
+    },
     messages,
   };
 }
@@ -208,10 +264,13 @@ export async function listConversations(userId: string) {
     include: {
       conversation: {
         select: {
+          type: true,
           lastMessageAt: true,
           lastMessagePreview: true,
+          guild: { select: { id: true, name: true } },
           members: {
             where: { userId: { not: userId } },
+            take: 1, 
             select: { user: { select: { id: true, name: true, bannedAt: true } } },
           },
         },
@@ -221,13 +280,20 @@ export async function listConversations(userId: string) {
     take: 50,
   });
 
-  return memberships.map((member) => ({
-    id: member.conversationId,
-    unreadCount: member.unreadCount,
-    lastMessageAt: member.conversation.lastMessageAt!,
-    preview: member.conversation.lastMessagePreview ?? "",
-    other: member.conversation.members[0]?.user ?? null,
-  }));
+  return memberships.map((member) => {
+    const conversation = member.conversation;
+    const isGuild = conversation.type === "GUILD";
+    return {
+      id: member.conversationId,
+      unreadCount: member.unreadCount,
+      lastMessageAt: conversation.lastMessageAt!,
+      preview: conversation.lastMessagePreview ?? "",
+      isGuild,
+      title: isGuild
+        ? (conversation.guild?.name ?? "Guild chat")
+        : (conversation.members[0]?.user.name ?? "Unknown player"),
+    };
+  });
 }
 
 export async function countUnreadMessages(userId: string) {
