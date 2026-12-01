@@ -2,7 +2,7 @@ import { MessageThread } from "@/src/features/messages/components/MessageThread"
 import {
   getThread,
   listShareableCards,
-} from "@/src/features/messages/message.service";
+} from "@/src/features/messages/messages.service";
 import { getSession } from "@/src/lib/session";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";

@@ -1,5 +1,5 @@
 import { AutoRefresh } from "@/src/components/ui/AutoRefresh";
-import { listConversations } from "@/src/features/messages/message.service";
+import { listConversations } from "@/src/features/messages/messages.service";
 import { getSession } from "@/src/lib/session";
 import { formatTimeAgo } from "@/src/lib/time";
 import Link from "next/link";

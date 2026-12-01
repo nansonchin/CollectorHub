@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { prisma } from "../src/lib/prisma";
-import { getOrCreateDirectConversation } from "@/src/features/messages/message.service";
+import { getOrCreateDirectConversation } from "@/src/features/messages/messages.service";
 
 // 并发实验：两个玩家在同一瞬间互相点"发消息"（而且各点了好几次）。
 // 预期：不管多少个请求、从哪一方发起，最终只有【一个】对话，并且恰好有两个成员。

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { MessageError, MessageErrorCode } from "./message.service";
+import { MessageError, MessageErrorCode } from "./messages.service";
 
 const STATUS_BY_CODE: Record<MessageErrorCode, number> = {
  USER_NOT_FOUND: 404,

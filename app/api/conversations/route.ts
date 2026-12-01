@@ -1,5 +1,5 @@
-import { messageErrorResponse } from "@/src/features/messages/message.http";
-import { getOrCreateDirectConversation } from "@/src/features/messages/message.service";
+import { messageErrorResponse } from "@/src/features/messages/messages.http";
+import { getOrCreateDirectConversation } from "@/src/features/messages/messages.service";
 import { createConversationSchema } from "@/src/features/messages/messages.schema";
 import { getSession } from "@/src/lib/session";
 import { NextResponse } from "next/server";

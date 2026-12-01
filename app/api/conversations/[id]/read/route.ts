@@ -1,5 +1,5 @@
-import { messageErrorResponse } from "@/src/features/messages/message.http";
-import { markConversationRead } from "@/src/features/messages/message.service";
+import { messageErrorResponse } from "@/src/features/messages/messages.http";
+import { markConversationRead } from "@/src/features/messages/messages.service";
 import { getSession } from "@/src/lib/session";
 import { NextResponse } from "next/server";
 
