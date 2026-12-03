@@ -1,5 +1,5 @@
 import { messageErrorResponse } from "@/src/features/messages/messages.http";
-import { listConversations, listMessages, sendMessage, toClientMessage } from "@/src/features/messages/messages.service";
+import { listConversationMemberIds, listConversations, listMessages, sendMessage, toClientMessage } from "@/src/features/messages/messages.service";
 import { sendMessageSchema } from "@/src/features/messages/messages.schema";
 import { getSession } from "@/src/lib/session";
 import { NextResponse } from "next/server";
@@ -55,13 +55,15 @@ export async function POST( request: Request,
   try {
     const message = await sendMessage(session.user.id, id, parsed.data);
     const clientMessage = toClientMessage(message)
-    const recipients= await listConversationsMemberIds(id)
-    
+    const recipients= await listConversationMemberIds(id)
+
      await publishToUsers(recipients, {
       type: "message.created",
       conversationId: id,
       message: clientMessage,
     });
+
+    
     return NextResponse.json({ message: toClientMessage(message) }, { status: 201 });
   } catch (error) {
     return messageErrorResponse(error);

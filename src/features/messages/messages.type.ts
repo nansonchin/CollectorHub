@@ -9,5 +9,5 @@ export type ClientMessage = {
         id:string;
         name:string;
         number:number
-    }
+    }| null;
 }

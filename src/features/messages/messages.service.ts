@@ -44,6 +44,7 @@ export function toClientMessage(message: {
   };
 }
 
+
 async function requireMembership(userId: string, conversationId: string) {
   const member = await prisma.conversationMember.findUnique({
     where: { conversationId_userId: { conversationId, userId } },
@@ -309,4 +310,12 @@ export async function listShareableCards() {
     select: { id: true, name: true, number: true },
     orderBy: { number: "asc" },
   });
+}
+
+export async function listConversationMemberIds(conversationId:string){
+  const members = await prisma.conversationMember.findMany({
+    where:{conversationId},
+    select:{userId:true}
+  })
+   return members.map((member) => member.userId);
 }
