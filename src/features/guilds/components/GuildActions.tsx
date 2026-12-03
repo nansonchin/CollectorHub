@@ -1,5 +1,4 @@
 "use client"
-import { refresh } from "next/cache";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { MAX_REQUEST_MESSAGE } from "../guilds.config";
@@ -54,7 +53,6 @@ export function GuildActions({ guildId, guildName, mode }: Props) {
         );
         setConfirmingLeave(false);
         router.refresh();
-        refresh;
       }
 
       dialogRef.current?.close();

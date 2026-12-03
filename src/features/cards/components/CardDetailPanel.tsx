@@ -8,6 +8,7 @@ import {
   type RarityName,
 } from "../cards.meta";
 import { CardArt } from "./CardArt";
+import { TiltCard } from "./TiltCard";
 
 const MAX_STAT = 400;
 
@@ -74,26 +75,20 @@ export function CardDetailPanel({ card, previous, next, closeHref, owned=null }:
         <X size={18} aria-hidden />
       </Link>
 
-      <div
-        className={`relative grid h-64 place-items-center overflow-hidden rounded-2xl bg-linear-to-b ${element.stage}`}
-      >
-        <span aria-hidden className="ruler absolute inset-y-4 left-3 w-2" />
-        <div
-          aria-hidden
-          className="absolute left-1/2 top-4 flex -translate-x-1/2 gap-2"
+      <div className="grid place-items-center rounded-2xl bg-[radial-gradient(80%_60%_at_50%_38%,#1b8c97,#08181b_72%)] py-8">
+        <TiltCard
+          finish={card.rarity}
+          className="aspect-[5/7] w-52 overflow-hidden rounded-[14px] shadow-2xl"
         >
-          <span className={`block h-56 w-20 -skew-x-12 ${rarity.block}`} />
-          <span className={`block h-56 w-7 -skew-x-12 ${rarity.block}`} />
-        </div>
-        <div className="relative grid h-48 w-48 place-items-center">
           <CardArt
             key={card.number}
             src={card.imageUrl}
             alt={card.name}
             number={card.number}
             element={card.element}
+            fit="cover"
           />
-        </div>
+        </TiltCard>
       </div>
 
       <p className="mt-5 text-xs font-semibold text-mute">
@@ -107,7 +102,7 @@ export function CardDetailPanel({ card, previous, next, closeHref, owned=null }:
         <span className={`rounded-md px-2.5 py-1 text-xs font-bold ${element.chip}`}>
           {element.label}
         </span>
-        <span className="rounded-md bg-gold-100 px-2.5 py-1 text-xs font-bold text-[#7a5a10]">
+        <span className="rounded-md bg-brand-100 px-2.5 py-1 text-xs font-bold text-brand-700">
           {rarity.label}
         </span>
       </div>
@@ -122,7 +117,7 @@ export function CardDetailPanel({ card, previous, next, closeHref, owned=null }:
       {owned != null && (
         <p
           className={`mt-5 rounded-2xl px-4 py-3 text-sm font-semibold ${
-            owned > 0 ? "bg-gold-100 text-[#7a5a10]" : "bg-paper text-mute"
+            owned > 0 ? "bg-brand-100 text-brand-700" : "bg-paper text-mute"
           }`}
         >
           {owned > 0

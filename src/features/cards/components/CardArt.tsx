@@ -8,9 +8,10 @@ type Props = {
   alt: string;
   number: number;
   element: ElementName;
+  fit?:"contain"|"cover"
 };
 
-export function CardArt({ src, alt, number, element }: Props) {
+export function CardArt({ src, alt, number, element, fit="contain" }: Props) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {
@@ -34,7 +35,7 @@ export function CardArt({ src, alt, number, element }: Props) {
       src={src}
       alt={alt}
       onError={() => setFailed(true)}
-      className="h-full w-full object-contain"
+      className={`h-full w-full ${fit === "cover" ? "object-cover" : "object-contain"}`}
     />
   );
 }

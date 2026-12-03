@@ -1,40 +1,72 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #f2f3f6; 
-  --color-ink: #16161a; 
-  --color-mute: #7b7e8a; 
-  --color-gold-100: #fbf1cf;
-  --color-gold-200: #f3de9a;
-  --color-gold-400: #e2b94a;
-  --color-gold-500: #c99a2e;
+  /* --- base --- */
+  --color-paper: #f1f8f6;
+  --color-ink: #14262a;
+  --color-mute: #5f7a7d;
+
+  /* --- NEW semantic tokens: use these in new code --- */
+  --color-brand-100: #d9f3f3;   /* hover / tint */
+  --color-brand-500: #0e9aa7;   /* primary: buttons, selected */
+  --color-brand-700: #0b6f79;   /* text on brand-100 */
+  --color-fresh-lime: #9be82a;  /* active nav item, selected filter */
+  --color-fresh-pink: #ff2f92;  /* unread dots and counters */
+  --color-coin-100: #fff3d1;    /* money ONLY (prices, wallet) */
+  --color-coin-400: #f2b632;
+  --color-coin-700: #7a4a00;
+
+  /* --- TEMPORARY ALIASES: old gold-* classes now render in Fresh colours.
+         Replace them with the tokens above over time, then delete these 4 lines. --- */
+  --color-gold-100: #d9f3f3;
+  --color-gold-200: #bfe9ea;
+  --color-gold-400: #9be82a;
+  --color-gold-500: #0e9aa7;
 
   --font-display: var(--font-syne);
   --font-sans: var(--font-figtree);
 
-  --shadow-soft: 0 10px 30px -12px rgb(22 22 26 / 0.18);
+  --shadow-soft: 0 12px 30px -14px rgb(20 100 110 / 0.35);
 }
 
+/* Frosted panel. Use class="surface" instead of "rounded-[28px] bg-white shadow-soft". */
+@utility surface {
+  border-radius: 28px;
+  background: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Blurred colour blobs behind the whole app (green, pink, teal, yellow). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(45% 40% at 0% 0%, rgb(150 225 120 / 0.4), transparent),
+    radial-gradient(40% 35% at 100% 100%, rgb(255 170 210 / 0.35), transparent),
+    radial-gradient(35% 35% at 100% 0%, rgb(110 205 215 / 0.35), transparent),
+    radial-gradient(30% 30% at 0% 100%, rgb(255 225 120 / 0.25), transparent);
+}
+
+/* White side stripe on the dark left navigation (see SideNav.tsx). */
+.rail-stripe {
+  background: linear-gradient(
+    90deg,
+    #14262a calc(100% - 11px),
+    #fff calc(100% - 11px) calc(100% - 7px),
+    #14262a calc(100% - 7px)
+  );
+}
+
+/* Rarity blocks (used by RARITY_META in cards.meta.ts). No more black-gold. */
 .holo {
-  background: linear-gradient(
-    115deg,
-    #f3de9a 0%,
-    #f6c9dc 26%,
-    #bfe4f6 50%,
-    #d7f1c6 74%,
-    #f3de9a 100%
-  );
+  background: linear-gradient(115deg, #f8d6e6 0%, #f6c9dc 26%, #d9c8f5 50%, #bfe4f6 74%, #f8d6e6 100%);
 }
-
 .holo-ink {
-  background: linear-gradient(
-    115deg,
-    #1b1b20 0%,
-    #3b3322 34%,
-    #c99a2e 52%,
-    #f3de9a 58%,
-    #1b1b20 76%
-  );
+  background: linear-gradient(115deg, #5a1a3d 0%, #c2457f 52%, #f6b3d2 58%, #5a1a3d 76%);
 }
 
 .ruler {
@@ -43,4 +75,50 @@
     rgb(22 22 26 / 0.35) 0 1px,
     transparent 1px 8px
   );
+}
+
+/* ---------- Card tilt + foil (used by TiltCard.tsx) ---------- */
+@property --rx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --ry { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --my { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+
+.tilt {
+  transform: perspective(900px) rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg));
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tilt[data-live] { transition: transform 0.06s linear; }
+.tilt .foil,
+.tilt .glare { position: absolute; inset: 0; pointer-events: none; }
+.tilt .foil { mix-blend-mode: color-dodge; }
+.tilt .glare {
+  background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / 0.6), transparent 40%);
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
+}
+.tilt[data-finish="common"] .foil { display: none; }
+.tilt[data-finish="rare"] .foil {
+  opacity: 0.55;
+  background: linear-gradient(105deg, transparent 34%, rgb(255 255 255 / 0.95) 48%, transparent 62%);
+  background-size: 280% 100%;
+  background-position: var(--mx) 50%;
+}
+.tilt[data-finish="epic"] .foil {
+  opacity: 0.5;
+  background: repeating-linear-gradient(115deg, #ff7ad9, #ffe07a 6%, #7affc8 12%, #7ab8ff 18%, #ff7ad9 24%);
+  background-size: 220% 220%;
+  background-position: var(--mx) var(--my);
+}
+.tilt[data-finish="legendary"] .foil {
+  opacity: 0.6;
+  background: linear-gradient(115deg, #f6d9a0, #fff6df 30%, #d9a45a 52%, #fff2cf 70%, #e7b977);
+  background-size: 240% 240%;
+  background-position: var(--mx) var(--my);
+}
+.tilt[data-finish="mythic"] .foil {
+  opacity: 0.7;
+  background: conic-gradient(from calc(var(--mx) * 3.6) at var(--mx) var(--my), #ff5fd2, #ffd35f, #5fffc4, #5fb0ff, #b05fff, #ff5fd2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt { transform: none !important; }
 }
