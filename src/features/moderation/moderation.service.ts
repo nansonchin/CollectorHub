@@ -267,6 +267,8 @@ export async function resolveReport(
         message: message ?? null,
       },
     });
+
+    return { targetUserId: report.targetUserId };
   });
 }
 

@@ -1,8 +1,9 @@
 import { messageErrorResponse } from "@/src/features/messages/messages.http";
-import { listMessages, sendMessage, toClientMessage } from "@/src/features/messages/messages.service";
+import { listConversations, listMessages, sendMessage, toClientMessage } from "@/src/features/messages/messages.service";
 import { sendMessageSchema } from "@/src/features/messages/messages.schema";
 import { getSession } from "@/src/lib/session";
 import { NextResponse } from "next/server";
+import { publishToUsers } from "@/src/lib/realtime";
 
 export async function GET(
   request: Request,
@@ -53,6 +54,14 @@ export async function POST( request: Request,
 
   try {
     const message = await sendMessage(session.user.id, id, parsed.data);
+    const clientMessage = toClientMessage(message)
+    const recipients= await listConversationsMemberIds(id)
+    
+     await publishToUsers(recipients, {
+      type: "message.created",
+      conversationId: id,
+      message: clientMessage,
+    });
     return NextResponse.json({ message: toClientMessage(message) }, { status: 201 });
   } catch (error) {
     return messageErrorResponse(error);

@@ -1,10 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MAX_MESSAGE_LENGTH, POLL_INTERVAL_MS, POLL_OVERLAP_MS } from "../messages.config";
+import { MAX_MESSAGE_LENGTH, POLL_FALLBACK_MS, POLL_INTERVAL_MS, POLL_OVERLAP_MS } from "../messages.config";
 import { formatCardNumber } from "../../cards/cards.meta";
 import { ReportDialog } from "../../moderation/components/ReportDialog";
 import Link from "next/link";
+import { useRealTime } from "../../realtime/RealtimeProvider";
 
 export type ClientMessage = {
   id: string;
@@ -65,6 +66,11 @@ export function MessageThread({
 
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  const {status,subscribe} = useRealTime()
+
+  const pollInterval = status === "open"?  POLL_FALLBACK_MS : POLL_INTERVAL_MS;
+
+
   const merge = useCallback((incoming: ClientMessage[]) => {
     const fresh = incoming.filter((message) => !seen.current.has(message.id));
     if (fresh.length === 0) {
@@ -116,7 +122,7 @@ export function MessageThread({
 
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") void poll();
-    }, POLL_INTERVAL_MS);
+    }, pollInterval);
 
     const onVisible = () => {
       if (document.visibilityState === "visible") void poll();
@@ -127,7 +133,24 @@ export function MessageThread({
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [markRead, poll]);
+  }, [markRead, poll,pollInterval]);
+
+  useEffect(()=>{
+    return subscribe((event)=>{
+      if(event.type!=="message.created" || event.conversationId!==conversationId){
+        return
+      }
+      const fresh = merge([event.message]);
+      if (fresh.some((message) => message.senderId !== viewerId)) void markRead();
+    })
+  },[subscribe,conversationId,merge,markRead,viewerId])
+
+  useEffect(()=>{
+    if(status === "open"){
+      void poll()
+    }
+
+  },[status,poll])
 
   //   if got message move to bottom
   useEffect(() => {
@@ -344,6 +367,7 @@ export function MessageThread({
             type="button"
             onClick={() => void send({ type: "TRADE_INVITE" })}
             disabled={pending || unavailable}
+            hidden={kind === "GUILD"}
             className="h-10 rounded-full bg-paper px-4 text-sm font-semibold hover:bg-gold-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-50"
           >
             Invite to trade

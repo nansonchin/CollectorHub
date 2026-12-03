@@ -2,6 +2,7 @@ import { moderationErrorResponse } from "@/src/features/moderation/moderation.ht
 import { resolveReportSchema } from "@/src/features/moderation/moderation.schema";
 import { resolveReport } from "@/src/features/moderation/moderation.service";
 import { isStaff } from "@/src/lib/authz";
+import { disconnectUser } from "@/src/lib/realtime";
 import { getSession } from "@/src/lib/session";
 import { NextResponse } from "next/server";
 
@@ -30,11 +31,16 @@ export async function POST(
   const { id } = await params;
 
   try {
-    await resolveReport(
+    const result = await resolveReport(
       { id: session.user.id, role: session.user.role },
       id,
       parsed.data,
     );
+
+    if(parsed.data.action === "BAN_USER"){
+      await disconnectUser(result.targetUserId, "banned");
+    }
+    
     return NextResponse.json({ ok: true });
   } catch (error) {
     return moderationErrorResponse(error);
