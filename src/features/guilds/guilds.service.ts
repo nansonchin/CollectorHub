@@ -25,6 +25,7 @@ import {
   GuildRole,
 } from "./guilds.permissions";
 import { notify, userName } from "../notifications/notifications.service";
+import { addToGuildChat, removeFromGuildChat } from "./guilds.chat";
 
 export type GuildErrorCode =
   | "NAME_TAKEN"
