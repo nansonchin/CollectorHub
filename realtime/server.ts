@@ -145,6 +145,7 @@ wss.on(
       oldest.close(4000, "too many connections");
     }
 
+    // wait for front end auto pong
     client.on("pong", () => {
       client.isAlive = true;
     });
