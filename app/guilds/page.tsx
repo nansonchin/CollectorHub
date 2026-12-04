@@ -1,14 +1,13 @@
-
 import { Pagination } from "@/src/components/ui/Pagination";
 import { getWalletBalance } from "@/src/features/economy/economy.service";
 import { CreateGuildDialog } from "@/src/features/guilds/components/CreateGuildDialog";
-import { GuildTable } from "@/src/features/guilds/components/GuildTable";
+import { GuildTable } from "@/src/features/guilds/components/GuildTable"; 
 import { GUILDS_PER_PAGE, MAX_GUILD_MEMBERS } from "@/src/features/guilds/guilds.config";
 import { listGuildsQuerySchema } from "@/src/features/guilds/guilds.schema";
 import {
   getMyGuild,
   listGuilds,
-  listMyPendingRequestGuildIds, // CHANGED
+  listMyPendingRequestGuildIds, 
 } from "@/src/features/guilds/guilds.service";
 import { getSession } from "@/src/lib/session";
 import Link from "next/link";
