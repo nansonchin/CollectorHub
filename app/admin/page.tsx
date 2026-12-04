@@ -1,30 +1,86 @@
-import { ResolveReportForm } from "@/src/features/moderation/components/ResolveReportForm";
-import { UnbanButton } from "@/src/features/moderation/components/UnbanButton";
-import { REPORT_REASON_LABELS, ReportReasonId, ResolveActionId } from "@/src/features/moderation/moderation.config";
-import { listBannedUsers, listOpenReports, listRecentActions, TargetSummary } from "@/src/features/moderation/moderation.service";
+import { ReportReason } from "@/generated/prisma/enums";
+import {
+  REPORT_REASON_LABELS,
+  ReportReasonId,
+  ResolveActionId,
+} from "@/src/features/moderation/moderation.config";
+import {
+  listBannedUsers,
+  listOpenReports,
+  listRecentActions,
+  TargetSummary,
+} from "@/src/features/moderation/moderation.service";
 import { Stars } from "@/src/features/reviews/components/Stars";
 import { isAdmin, isStaff } from "@/src/lib/authz";
-import { formatDate } from "@/src/lib/date";
 import { getSession } from "@/src/lib/session";
+import { formatTimeAgo } from "@/src/lib/time";
+import { SearchParams } from "next/dist/server/request/search-params";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 export const metadata = { title: "Moderation · CollectorHub" };
 
-const ACTION_LABELS: Record<string, string> = {
-  DISMISS_REPORT: "dismissed a report",
-  REMOVE_LISTING: "removed a listing",
-  HIDE_REVIEW: "hid a review",
-  WARN_USER: "warned",
-  BAN_USER: "banned",
-  UNBAN_USER: "unbanned",
+type Tab = "reports" | "banned" | "log";
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+
+const first = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
+
+const adminHref = (tab: Tab, report?: string) => {
+  const params = new URLSearchParams();
+  if (tab !== "reports") params.set("tab", tab);
+  if (report) params.set("report", report);
+  const qs = params.toString();
+
+  return qs ? `/admin?${qs}` : "/admin";
 };
+const ACTION_TAG: Record<string, { label: string; style: string }> = {
+  DISMISS_REPORT: { label: "Dismissed", style: "bg-paper text-mute" },
+  REMOVE_LISTING: {
+    label: "Listing removed",
+    style: "bg-brand-100 text-brand-700",
+  },
+  HIDE_REVIEW: { label: "Review hidden", style: "bg-brand-100 text-brand-700" },
+  WARN_USER: { label: "Warning sent", style: "bg-coin-100 text-coin-700" },
+  BAN_USER: { label: "User banned", style: "bg-[#FFE3D6] text-[#B8441A]" },
+  UNBAN_USER: {
+    label: "User unbanned",
+    style: "bg-emerald-100 text-emerald-700",
+  },
+};
+
+const KIND_LABEL: Record<string, string> = {
+  LISTING: "Listing",
+  REVIEW: "Review",
+  MESSAGE: "Message",
+  USER: "PLAYER",
+};
+
+function targetLine(target: TargetSummary) {
+  if (target.kind === "LISTING") {
+    return `${target.cardName}${target.quantity > 1 ? ` ×${target.quantity}` : ""} at ${target.unitPrice.toLocaleString("en-US")} Gold each`;
+  }
+  if (target.kind === "REVIEW") {
+    return target.comment
+      ? `${target.rating}★ “${target.comment}”`
+      : `${target.rating}★ review`;
+  }
+  if (target.kind === "MESSAGE") {
+    return (
+      target.body ?? `(${target.type.toLowerCase().replace("_", " ")} message)`
+    );
+  }
+  if (target.kind === "USER") return "Player profile";
+  return "The reported item no longer exists";
+}
 
 function TargetBlock({ target }: { target: TargetSummary }) {
   if (target.kind === "LISTING") {
     return (
       <p>
-        <span className="font-semibold">Listing:</span>
+        <span className="font-semibold">Listing: </span>
         {target.cardName}
         {target.quantity > 1 && ` ×${target.quantity}`} at{" "}
         {target.unitPrice.toLocaleString("en-US")} Gold each{" "}
@@ -59,7 +115,8 @@ function TargetBlock({ target }: { target: TargetSummary }) {
       <div className="space-y-1">
         <p className="font-semibold">Private message</p>
         <p className="whitespace-pre-line rounded-xl bg-paper px-4 py-3 text-ink/80">
-          {target.body ?? `(${target.type.toLowerCase().replace("_", " ")} message)`}
+          {target.body ??
+            `(${target.type.toLowerCase().replace("_", " ")} message)`}
         </p>
       </div>
     );
@@ -69,160 +126,150 @@ function TargetBlock({ target }: { target: TargetSummary }) {
   return <p className="text-mute">The reported item no longer exists.</p>;
 }
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   const session = await getSession();
   if (!session) redirect("/sign-in");
+
   if (!isStaff(session.user.role)) notFound();
+
   const viewer = session.user;
   const viewerIsAdmin = isAdmin(viewer.role);
+
+  const sp = await searchParams;
+
+  const requestedTab = first(sp.tab);
+
+  const tab: Tab =
+    requestedTab === "log"
+      ? "log"
+      : requestedTab === "banned" && viewerIsAdmin
+        ? "banned"
+        : "reports";
+
   const [reports, banned, actions] = await Promise.all([
     listOpenReports(),
     viewerIsAdmin ? listBannedUsers() : Promise.resolve([]),
     listRecentActions(),
   ]);
 
-   return (
-    <div className="relative overflow-x-clip">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -left-2 -top-6 select-none font-display text-[9rem] font-extrabold leading-none text-white md:text-[16rem]"
+  const selected = reports.find((r) => r.id === first(sp.report)) ?? reports[0];
+
+  const tabs: { id: Tab; label: string; count?: number }[] = [
+    {
+      id: "reports",
+      label: "Open reports",
+      count: reports.length,
+    },
+    ...(viewerIsAdmin
+      ? [{ id: "banned" as const, label: "Banned", count: banned.length }]
+      : []),
+    { id: "log", label: "Recent actions" },
+  ];
+
+  return (
+    <div>
+      <header className="mb-6">
+        <h1 className="font-display text-4xl font-extrabold">Moderations</h1>
+        <p className="mt-1 text-mute">
+          Signed in as {viewer.role === "ADMIN" ? "an admin" : "a moderator"}.{" "}
+          {reports.length} open {reports.length === 1 ? "report" : "reports"}
+        </p>
+      </header>
+      <nav
+        aria-label="Moderation sections"
+        className="mb-6 flex flex-wrap gap-2"
       >
-        Staff
-      </span>
-
-      <div className="relative mx-auto max-w-4xl">
-        <header className="mb-6">
-          <h1 className="font-display text-4xl font-extrabold">Moderation</h1>
-          <p className="mt-1 text-mute">
-            Signed in as {viewer.role === "ADMIN" ? "an admin" : "a moderator"}.{" "}
-            {reports.length} open {reports.length === 1 ? "report" : "reports"}.
-          </p>
-        </header>
-
-        <section aria-labelledby="reports-heading">
-          <h2 id="reports-heading" className="font-display text-2xl font-bold">
-            Open reports
-          </h2>
-
-          {reports.length > 0 ? (
-            <ul className="mt-5 space-y-4">
+        {tabs.map((t) => {
+          const active = t.id === tab;
+          return (
+            <Link
+              key={t.id}
+              href={adminHref(t.id)}
+              aria-current={active ? "page" : undefined}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${focusRing} ${
+                active ? "bg-ink text-white" : "bg-white/80 hover:bg-brand-100"
+              }`}
+            >
+              {t.label}
+              {t.count !== undefined && (
+                <span
+                  className={`grid min-w-5 place-items-center rounded-full text-xs font-bold leading-5 ${active ? "bg-white/25 text-white" : "bg-paper text-mute"}`}
+                >
+                  {t.count}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+      {tab === "reports" &&
+        (selected ? (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start">
+            <ul className="space-y-3">
               {reports.map((report) => {
-                const { target, targetUser } = report;
-                const canActOnUser = targetUser.role !== "ADMIN" && targetUser.id !== viewer.id;
-
-                const actions: ResolveActionId[] = ["DISMISS"];
-                if (
-                  target.kind === "LISTING" &&
-                  (target.status === "AVAILABLE" || target.status === "RESERVED")
-                ) {
-                  actions.push("REMOVE_LISTING");
-                }
-                if (target.kind === "REVIEW" && !target.hidden) actions.push("HIDE_REVIEW");
-                if (canActOnUser) actions.push("WARN_USER");
-                if (canActOnUser && viewerIsAdmin && !targetUser.bannedAt) {
-                  actions.push("BAN_USER");
-                }
-
+                const active = report.id === selected.id;
                 return (
-                  <li key={report.id} className="space-y-4 rounded-[28px] bg-white p-6 shadow-soft">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-md bg-[#FFE3D6] px-2.5 py-1 text-xs font-bold text-[#B8441A]">
-                        {REPORT_REASON_LABELS[report.reason as ReportReasonId]}
-                      </span>
-                      <p className="text-sm text-mute">
-                        Reported by {report.reporter.name} · {formatDate(report.createdAt)}
+                  <li key={report.id}>
+                    <Link
+                      href={adminHref("reports", report.id)}
+                      scroll={false}
+                      aria-current={active ? "true" : undefined}
+                      className={`surface block px-5 py-4 ${focusRing} ${active ? "ring-2 ring-brand-500" : "hover:bg-white"}`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="rounded-md bg-[#FFE3D6] px-2.5 py-1 text-xs font-bold text-[#B8441A]">
+                          {
+                            REPORT_REASON_LABELS[
+                              report.reason as ReportReasonId
+                            ]
+                          }
+                        </span>
+                         <span className="rounded-md bg-paper px-2 py-0.5 text-xs font-bold text-mute">
+                          {KIND_LABEL[report.target.kind] ?? "Item"}
+                        </span>
+                      </div>
+                      <p className="mt-2 line-clamp-2 text-sm">{targetLine(report.target)}</p>
+                      <p className="mt-1.5 text-xs text-mute">
+                        {report.targetUser.name} · reported by {report.reporter.name},{" "}
+                        {formatTimeAgo(report.createdAt)}
                       </p>
-                    </div>
-
-                    <TargetBlock target={target} />
-
-                    {report.details && (
-                      <p className="whitespace-pre-line rounded-xl bg-paper px-4 py-3 text-sm text-ink/80">
-                        {report.details}
-                      </p>
-                    )}
-
-                    <p className="text-sm text-mute">
-                      Player:{" "}
-                      <Link
-                        href={`/players/${targetUser.id}`}
-                        className="font-semibold text-ink underline underline-offset-2"
-                      >
-                        {targetUser.name}
-                      </Link>{" "}
-                      · {targetUser.role.toLowerCase()} · {report.totalAgainstUser}{" "}
-                      {report.totalAgainstUser === 1 ? "report" : "reports"} in total
-                      {targetUser.bannedAt && " · banned"}
-                    </p>
-
-                    <ResolveReportForm reportId={report.id} actions={actions} />
+                    </Link>
                   </li>
                 );
               })}
             </ul>
-          ) : (
-            <p className="mt-5 rounded-[28px] bg-white p-8 text-center text-mute shadow-soft">
-              The queue is empty. Nice work.
-            </p>
-          )}
-        </section>
+            {(()=>{
+                const { target, targetUser } = selected;
+              const canActOnUser = targetUser.role !== "ADMIN" && targetUser.id !== viewer.id;
 
-        {viewerIsAdmin && banned.length > 0 && (
-          <section aria-labelledby="banned-heading" className="mt-12">
-            <h2 id="banned-heading" className="font-display text-2xl font-bold">
-              Banned players
-            </h2>
-            <ul className="mt-5 space-y-3">
-              {banned.map((user) => (
-                <li
-                  key={user.id}
-                  className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[28px] bg-white px-6 py-4 shadow-soft"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">{user.name}</p>
-                    <p className="text-sm text-mute">
-                      {user.bannedAt && formatDate(user.bannedAt)}
-                      {user.banReason && ` · ${user.banReason}`}
-                    </p>
-                  </div>
-                  <UnbanButton userId={user.id} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+              const resolveActions: ResolveActionId[] = ["DISMISS"];
+              if (
+                target.kind === "LISTING" &&
+                (target.status === "AVAILABLE" || target.status === "RESERVED")
+              ) {
+                resolveActions.push("REMOVE_LISTING");
+              }
+              if (target.kind === "REVIEW" && !target.hidden) resolveActions.push("HIDE_REVIEW");
+              if (canActOnUser) resolveActions.push("WARN_USER");
+              if (canActOnUser && viewerIsAdmin && !targetUser.bannedAt) {
+                resolveActions.push("BAN_USER");
+              }
 
-        <section aria-labelledby="log-heading" className="mt-12">
-          <h2 id="log-heading" className="font-display text-2xl font-bold">
-            Recent actions
-          </h2>
-          {actions.length > 0 ? (
-            <ul className="mt-5 divide-y divide-ink/10 rounded-[28px] bg-white px-6 shadow-soft">
-              {actions.map((action) => (
-                <li key={action.id} className="py-4 text-sm">
-                  <p>
-                    <span className="font-semibold">{action.admin.name}</span>{" "}
-                    {ACTION_LABELS[action.type] ?? action.type}
-                    {action.targetUser && (
-                      <>
-                        {" "}
-                        <span className="font-semibold">{action.targetUser.name}</span>
-                      </>
-                    )}
-                    <span className="text-mute"> · {formatDate(action.createdAt)}</span>
-                  </p>
-                  {action.message && (
-                    <p className="mt-1 text-mute">Message: {action.message}</p>
-                  )}
-                  {action.note && <p className="mt-1 text-mute">Note: {action.note}</p>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-5 text-mute">No actions yet.</p>
-          )}
-        </section>
-      </div>
+              return(
+                <aside>
+                  
+                </aside>
+              )
+            })()}
+            
+          </div>
+        ) : (
+          <p className="surface p-10 text-center text-mute">The queue is empty. Nice work</p>
+        ))}
     </div>
   );
 }

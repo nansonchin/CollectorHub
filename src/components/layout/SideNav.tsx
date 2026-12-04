@@ -3,6 +3,7 @@
 import {
   ArrowLeftRight,
   LayoutGrid,
+  ListSortDescending,
   MessageSquare,
   ScrollText,
   Shield,
@@ -127,7 +128,7 @@ export function SideNav({ user }: Props) {
             <NavLink
                 href="/admin"
                 label="Admin"
-                Icon={ShieldCheck}
+                Icon={ListSortDescending}
                 active={pathname.startsWith("/admin")}
             />
         </div>
