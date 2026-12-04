@@ -7,6 +7,7 @@ type CollectionFilters = {
   sort?: string; 
   dir?: string; 
   listing?: string;
+  ready?:boolean
 };
 
 export function filtersHref(basePath: string, filters: CollectionFilters = {}) {
@@ -23,6 +24,7 @@ export function filtersHref(basePath: string, filters: CollectionFilters = {}) {
     params.set("page", String(filters.page));
   if (filters.card) params.set("card", String(filters.card));
   if (filters.listing) params.set("listing", filters.listing); 
+  if(filters.ready) params.set("ready","1")
 
   const queryString = params.toString();
   return queryString ? `${basePath}?${queryString}` : basePath;
