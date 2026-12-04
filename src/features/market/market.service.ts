@@ -1,5 +1,5 @@
 import { prisma } from "@/src/lib/prisma";
-import { CreateListingInput } from "./market.schema";
+import { CreateListingInput, ListMarketQuery } from "./market.schema";
 import { MARKET_FEE_PERCENT } from "../economy/economy.config";
 import {
   applyLedger,
@@ -365,7 +365,7 @@ export async function listMyReservations(buyerId: string) {
   });
 }
 
-export async function listMarketListings(query: ListCardsQuery) {
+export async function listMarketListings(query: ListMarketQuery) {
   const { page, pageSize } = query;
   const where = {
     status: { in: ["AVAILABLE", "RESERVED"] as ("AVAILABLE" | "RESERVED")[] },
@@ -384,7 +384,14 @@ export async function listMarketListings(query: ListCardsQuery) {
           take: 1,
         },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: [
+        query.sort === "price"
+          ? { unitPrice: query.dir }
+          : query.sort === "qty"
+            ? { quantity: query.dir }
+            : { createdAt: query.dir },
+        { id: "asc" },
+      ],
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),

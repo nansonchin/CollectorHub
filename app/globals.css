@@ -56,7 +56,7 @@ body::before {
   background: linear-gradient(
     90deg,
     #14262a calc(100% - 11px),
-    #fff calc(100% - 11px) calc(100% - 7px),
+    #9be82a calc(100% - 11px) calc(100% - 7px),
     #14262a calc(100% - 7px)
   );
 }
