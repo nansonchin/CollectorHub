@@ -524,12 +524,45 @@ export async function listGuilds(query: { q?: string; page: number }) {
     prisma.guild.count({ where }),
   ]);
 
+  const memberRows= items.length ? await prisma.guildMember.findMany({
+    where:{guildId:{in:items.map((guild)=>guild.id)}},
+    select:{
+      guildId:true,
+      role:true,
+      joinedAt:true,
+      user:{select:{id:true,name:true}}
+    }
+  }):[];
+
+  const membersByGuild = new Map<string,{id:string,name:string;role:GuildRole}[]>()
+
+  for(const row of[...memberRows].sort(
+    (a,b)=>ROLE_ORDER[a.role as GuildRole]-ROLE_ORDER[b.role as GuildRole] || a.joinedAt.getTime()-b.joinedAt.getTime()
+
+  )){
+    const list = membersByGuild.get(row.guildId)??[];
+    list.push({id:row.user.id,name:row.user.name,role:row.role as GuildRole})
+    membersByGuild.set(row.guildId,list)
+  }
+
   return {
-    items,
+    items:items.map((guild)=>({
+      ...guild,
+      memberList:membersByGuild.get(guild.id)??[]
+    })),
     total,
     page: query.page,
     totalPages: Math.ceil(total / GUILDS_PER_PAGE),
   };
+}
+
+export async function listMyPendingRequestGuildIds(userId:string){
+  const rows=await prisma.guildJoinRequest.findMany({
+    where:{userId},
+    select:{guildId:true}
+  })
+
+  return rows.map((row)=>row.guildId)
 }
 
 export async function getMyGuild(userId: string) {

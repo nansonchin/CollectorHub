@@ -18,7 +18,7 @@ import { getSession } from "@/src/lib/session";
 import { formatTimeAgo } from "@/src/lib/time";
 import { request } from "http";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -33,9 +33,13 @@ const ROLE_STYLE = {
 
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
-  const detail = await getGuildDetail(id, null);
+  const session = await getSession()
+
+  const detail = await getGuildDetail(id, session?.user.id?? null);
   return {
-    title: detail ? `${detail.guild.name} · CollectorHub` : "Guild not found",
+    title: detail?.viewerRole
+      ? `${detail.guild.name} · CollectorHub`
+      : "Guild · CollectorHub",
   };
 }
 
@@ -53,6 +57,9 @@ export default async function GuildPage({ params }: Props) {
     detail;
   const isFull = members.length >= MAX_GUILD_MEMBERS;
 
+  if (!viewerRole) {
+    redirect("/guilds");
+  }
   return (
     <div className="mx-auto max-w-4xl">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
