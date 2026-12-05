@@ -13,7 +13,7 @@ export const metadata = { title: "Wallet · CollectorHub" };
 const PAYMENT_STATUS_STYLE = {
   SUCCEEDED: { label: "Succeeded", className: "bg-[#E4EDCB] text-[#55701F]" },
   FAILED: { label: "Failed", className: "bg-[#FFE3D6] text-[#B8441A]" },
-  PENDING: { label: "Pending", className: "bg-gold-100 text-[#7a5a10]" },
+  PENDING: { label: "Pending", className: "bg-brand-100 text-brand-700" },
 } as const;
 
 function formatDate(date: Date) {
@@ -39,12 +39,6 @@ export default async function WalletPage() {
 
   return (
     <div className="relative overflow-x-clip">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -left-2 -top-6 select-none font-display text-[9rem] font-extrabold leading-none text-white md:text-[16rem]"
-      >
-        Gold
-      </span>
 
       <div className="relative">
         <header className="mb-6">
@@ -53,9 +47,9 @@ export default async function WalletPage() {
 
         <section
           aria-label="Balance"
-          className="rounded-[32px] bg-white p-6 shadow-soft sm:p-8"
+          className="banner p-6 sm:p-8"
         >
-          <p className="text-sm font-semibold text-mute">Your Gold</p>
+          <p className="text-sm font-semibold text-white/80">Your Gold</p>
           <p className="mt-1 font-display text-5xl font-extrabold leading-none">
             {balance.toLocaleString("en-US")}
           </p>
@@ -65,7 +59,7 @@ export default async function WalletPage() {
           <h2 id="topup-heading" className="font-display text-2xl font-bold">
             Top up
           </h2>
-          <p className="mt-1 rounded-2xl bg-gold-100 px-4 py-3 text-sm text-[#7a5a10]">
+          <p className="mt-1 rounded-2xl bg-brand-100 px-4 py-3 text-sm text-brand-700">
             Test mode. Payments are simulated and no real money is ever charged.
           </p>
 
@@ -73,13 +67,13 @@ export default async function WalletPage() {
             {GOLD_PACK_IDS.map((id) => {
               const pack = GOLD_PACKS[id];
               return (
-                <li key={id} className="overflow-hidden rounded-[28px] bg-white shadow-soft">
-                  <div className="relative h-24 overflow-hidden bg-linear-to-b from-gold-100 to-gold-200">
+                <li key={id} className="surface overflow-hidden ">
+                  <div className="relative h-24 overflow-hidden bg-linear-to-b from-coin-100 to-[#fbe3a0]">
                     <div
                       aria-hidden
                       className="absolute left-1/2 top-2 flex -translate-x-1/2 gap-1.5"
                     >
-                      <span className="block h-24 w-10 -skew-x-12 bg-gold-400" />
+                      <span className="block h-24 w-10 -skew-x-12 bg-coin-400" />
                       <span className="block h-24 w-4 -skew-x-12 bg-ink" />
                     </div>
                   </div>
@@ -112,7 +106,7 @@ export default async function WalletPage() {
                 return (
                   <li
                     key={payment.id}
-                    className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[28px] bg-white px-6 py-4 shadow-soft"
+                    className="surface flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4 "
                   >
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">
@@ -141,7 +135,7 @@ export default async function WalletPage() {
             Gold history
           </h2>
           {ledger.length > 0 ? (
-            <ul className="mt-5 divide-y divide-ink/10 rounded-[28px] bg-white px-6 shadow-soft">
+            <ul className="surface mt-5 divide-y divide-ink/10 px-6 ">
               {ledger.map((entry) => (
                 <li key={entry.id} className="flex items-center gap-4 py-4">
                   <div className="min-w-0 flex-1">

@@ -11,7 +11,7 @@ export const metadata = { title: "Trades · CollectorHub" };
 type TradeRow = Awaited<ReturnType<typeof listMyTrades>>["incoming"][number];
 
 const STATUS_STYLE = {
-  PENDING: { label: "Pending", className: "bg-gold-100 text-[#7a5a10]" },
+  PENDING: { label: "Pending", className: "bg-brand-100 text-brand-700" },
   COMPLETED: { label: "Completed", className: "bg-[#E4EDCB] text-[#55701F]" },
   REJECTED: { label: "Declined", className: "bg-[#FFE3D6] text-[#B8441A]" },
   CANCELLED: { label: "Cancelled", className: "bg-paper text-mute" },
@@ -43,7 +43,7 @@ function TradeCard({ trade, viewerId }: { trade: TradeRow; viewerId: string }) {
     const status = STATUS_STYLE[trade.status]
 
     return (
-    <li className="space-y-4 rounded-[28px] bg-white p-6 shadow-soft">
+    <li className="surface space-y-4 p-6 ">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-mute">
           {iAMProposer ? "You offered to" : "Offer from"}{" "}
@@ -77,7 +77,7 @@ function TradeCard({ trade, viewerId }: { trade: TradeRow; viewerId: string }) {
 
       {trade.status === "PENDING" && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-[#7a5a10]">
+          <p className="text-sm font-semibold text-brand-700">
             {formatTimeLeft(trade.expiresAt)} left
           </p>
           <TradeActions tradeId={trade.id} mode={iAMProposer ? "outgoing" : "incoming"} />
@@ -99,12 +99,6 @@ export default async function TradePages(){
 
   return (
     <div className="relative overflow-x-clip">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -left-2 -top-6 select-none font-display text-[9rem] font-extrabold leading-none text-white md:text-[16rem]"
-      >
-        Swap
-      </span>
 
       <div className="relative mx-auto max-w-4xl">
         <header className="mb-6">

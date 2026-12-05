@@ -15,18 +15,18 @@ type Props = {
     rarity: RarityName;
     imageUrl: string;
   };
-  selected?: boolean;
-  owned?: number | null;
+  selected?: boolean; 
+  owned?:number|null;
 };
 
-export function CardTile({ card, selected = false, owned = null }: Props) {
+export function CardTile({ card, selected = false,owned=null }: Props) {
   const element = ELEMENT_META[card.element];
   const rarity = RARITY_META[card.rarity];
-  const locked = owned === 0;
+const locked = owned === 0;
   return (
     <article
-      className={`relative overflow-hidden rounded-[28px] bg-white shadow-soft ${
-        selected ? "ring-2 ring-gold-500" : ""
+      className={`relative overflow-hidden rounded-[28px] bg-white shadow-soft transition-transform duration-200 motion-reduce:transition-none hover:-translate-y-1.5 hover:scale-[1.03] motion-reduce:hover:transform-none ${
+        selected ? "ring-2 ring-brand-500" : ""
       }`}
     >
       <div
@@ -49,16 +49,14 @@ export function CardTile({ card, selected = false, owned = null }: Props) {
         </div>
       </div>
 
-      {owned != null && owned > 0 && (
-        <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-white">
-          {owned === 1 ? "Owned" : `Owned ×${owned}`}
-        </span>
-      )}
+        {owned != null && owned > 0 && (
+          <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-white">
+            {owned === 1 ? "Owned" : `Owned ×${owned}`}
+          </span>
+        )}
 
       <div className="px-5 pb-5 pt-4">
-        <p className="text-xs font-semibold text-mute">
-          N°{formatCardNumber(card.number)}
-        </p>
+        <p className="text-xs font-semibold text-mute">N°{formatCardNumber(card.number)}</p>
         <h3 className="mt-0.5 font-display text-lg font-bold leading-tight">
           {card.name}
         </h3>
@@ -78,7 +76,7 @@ export function CardTile({ card, selected = false, owned = null }: Props) {
                 key={i}
                 aria-hidden
                 className={`block size-1.5 rotate-45 ${
-                  i < rarity.tier ? "bg-gold-500" : "bg-ink/15"
+                  i < rarity.tier ? "bg-brand-500" : "bg-ink/15"
                 }`}
               />
             ))}

@@ -34,10 +34,10 @@ export default async function PlayerPage({ params }: Props) {
   return (
     <div className="relative overflow-x-clip">
       <div className="relative mx-auto max-w-3xl">
-        <header className="mb-6">
+        <header className="banner mb-6 p-6 sm:p-8">
           <h1 className="font-display text-4xl font-extrabold">{user.name}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <p className="text-mute">
+            <p className="text-white/80">
               Member since {formatDateML(user.createdAt)}
             </p>
             {viewerId && viewerId !== user.id && (
@@ -62,7 +62,7 @@ export default async function PlayerPage({ params }: Props) {
 
         <section
           aria-label="Player statistics"
-          className="grid gap-3 rounded-[32px] bg-white p-6 shadow-soft sm:grid-cols-2 sm:p-8"
+          className="surface grid gap-3 p-6 sm:grid-cols-2 sm:p-8"
         >
           <div className="rounded-2xl bg-paper px-5 py-4">
             <p className="text-sm font-semibold text-mute">Rating</p>
@@ -101,7 +101,7 @@ export default async function PlayerPage({ params }: Props) {
               {reviews.map((review) => (
                 <li
                   key={review.id}
-                  className="rounded-[28px] bg-white px-6 py-5 shadow-soft"
+                  className="surface px-6 py-5 "
                 >
                   <div className="flex items-center justify-between gap-3">
                     <Stars value={review.rating} />
@@ -127,7 +127,7 @@ export default async function PlayerPage({ params }: Props) {
                       {review.tags.map((tag) => (
                         <li
                           key={tag}
-                          className="rounded-md bg-gold-100 px-2.5 py-1 text-xs font-bold text-[#7a5a10]"
+                          className="rounded-md bg-brand-100 px-2.5 py-1 text-xs font-bold text-brand-700"
                         >
                           {REVIEW_TAG_LABELS[tag as ReviewTagId] ?? tag}
                         </li>

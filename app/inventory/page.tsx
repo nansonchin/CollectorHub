@@ -1,3 +1,4 @@
+import { SubTabs } from "@/src/components/ui/SubTabs";
 import { formatCardNumber, RARITY_META } from "@/src/features/cards/cards.meta";
 import { collectionHref } from "@/src/features/cards/cards.url";
 import { CardTile } from "@/src/features/cards/components/CardTile";
@@ -42,16 +43,11 @@ export default async function InventoryPage() {
 
   return (
     <div className="relative overflow-x-clip">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -left-2 -top-6 select-none font-display text-[9rem] font-extrabold leading-none text-white md:text-[16rem]"
-      >
-        Mine
-      </span>
 
       <div className="relative">
         <header className="mb-6">
           <h1 className="font-display text-4xl font-extrabold">Inventory</h1>
+          <SubTabs items={[{ href: "/collection", label: "All cards" }, { href: "/inventory", label: "My cards" }]} />
           <p className="mt-1 text-mute">
             {copies} {copies === 1 ? "card" : "cards"} in total, {ownedCards}{" "}
             different
@@ -60,7 +56,7 @@ export default async function InventoryPage() {
 
         <section
           aria-label="Collection progress"
-          className="rounded-[32px] bg-white p-6 shadow-soft sm:p-8"
+          className="surface p-6 sm:p-8"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <p className="font-display text-5xl font-extrabold leading-none">
@@ -78,7 +74,7 @@ export default async function InventoryPage() {
             className="mt-5 h-3 overflow-hidden rounded-full bg-paper"
           >
             <div
-              className="h-full rounded-full bg-gold-500"
+              className="h-full rounded-full bg-brand-500"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -113,7 +109,7 @@ export default async function InventoryPage() {
                 return (
                   <li
                     key={reservation.id}
-                    className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[28px] bg-white px-6 py-4 shadow-soft"
+                    className="surface flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4 "
                   >
                     <div className="min-w-0 flex-1">
                       <p className="font-display text-lg font-bold">
@@ -124,7 +120,7 @@ export default async function InventoryPage() {
                         {listing.quantity > 1 && ` · ×${listing.quantity}`} · by{" "}
                         {listing.seller.name}
                       </p>
-                      <p className="mt-0.5 text-sm font-semibold text-[#7a5a10]">
+                      <p className="mt-0.5 text-sm font-semibold text-brand-700">
                         {formatTimeLeft(reservation.expiresAt)} left
                       </p>
                     </div>
@@ -163,7 +159,7 @@ export default async function InventoryPage() {
               {listings.map((listing) => (
                 <li
                   key={listing.id}
-                  className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[28px] bg-white px-6 py-4 shadow-soft"
+                  className="surface flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4 "
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-lg font-bold">
@@ -186,7 +182,7 @@ export default async function InventoryPage() {
                   {listing.status === "AVAILABLE" ? (
                     <CancelListingButton listingId={listing.id} />
                   ) : (
-                    <p className="text-sm font-semibold text-[#7a5a10]">
+                    <p className="text-sm font-semibold text-brand-700">
                       Reserved
                       {listing.reservations[0] &&
                         ` · ${formatTimeLeft(listing.reservations[0].expiresAt)} left`}
@@ -232,7 +228,7 @@ export default async function InventoryPage() {
             })}
           </ul>
         ) : (
-          <div className="mt-5 rounded-[28px] bg-white p-10 text-center shadow-soft">
+          <div className="surface mt-5 p-10 text-center ">
             <h3 className="font-display text-xl font-bold">
               Your inventory is empty
             </h3>

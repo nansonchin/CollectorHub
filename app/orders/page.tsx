@@ -1,3 +1,4 @@
+import { SubTabs } from "@/src/components/ui/SubTabs"; 
 import { formatCardNumber } from "@/src/features/cards/cards.meta";
 import { listMyOrders } from "@/src/features/market/market.service";
 import { ReviewDialog } from "@/src/features/reviews/components/ReviewDialog";
@@ -19,16 +20,11 @@ export default async function OrdersPage() {
 
   return (
     <div className="relative overflow-x-clip">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -left-2 -top-6 select-none font-display text-[9rem] font-extrabold leading-none text-white md:text-[16rem]"
-      >
-        Deals
-      </span>
 
       <div className="relative">
         <header className="mb-6">
           <h1 className="font-display text-4xl font-extrabold">Orders</h1>
+          <SubTabs items={[{ href: "/market", label: "Players" }, { href: "/orders", label: "Orders" }]} />
           <p className="mt-1 text-mute">
             {orders.length > 0
               ? "Your completed trades. Leave a review to help other players."
@@ -48,7 +44,7 @@ export default async function OrdersPage() {
               return (
                 <li
                   key={order.id}
-                  className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[28px] bg-white px-6 py-4 shadow-soft"
+                  className="surface flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4 "
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-lg font-bold">
@@ -102,7 +98,7 @@ export default async function OrdersPage() {
             })}
           </ul>
         ) : (
-          <div className="rounded-[28px] bg-white p-10 text-center shadow-soft">
+          <div className="surface p-10 text-center ">
             <h2 className="font-display text-xl font-bold">No orders yet</h2>
             <p className="mt-1 text-mute">Buy or sell a card on the market to get started.</p>
             <Link

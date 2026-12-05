@@ -56,7 +56,7 @@ body::before {
   background: linear-gradient(
     90deg,
     #14262a calc(100% - 11px),
-    #9be82a calc(100% - 11px) calc(100% - 7px),
+    #fff calc(100% - 11px) calc(100% - 7px),
     #14262a calc(100% - 7px)
   );
 }
@@ -121,4 +121,33 @@ body::before {
 }
 @media (prefers-reduced-motion: reduce) {
   .tilt { transform: none !important; }
+}
+
+/* ---------- v2 additions ---------- */
+
+/* The small black "label tape" above every page title (h1 inside <main>). */
+main h1::before {
+  content: "CH ATHLETIC CLUB";
+  display: block;
+  width: max-content;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 2px;
+  background: #14262a;
+  color: #fff;
+  font: 700 11px var(--font-sans);
+  letter-spacing: 0.3em;
+}
+
+/* Teal header banner with a pink + yellow paint streak. Use class="banner" on
+   Profile / Wallet / Guild headers. Text inside is white. */
+@utility banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  color: #fff;
+  background:
+    linear-gradient(115deg, transparent 62%, #ff2f92 62% 65%, #ffe14d 65% 68%, transparent 68%),
+    linear-gradient(120deg, #0b7f8a, #2fc5c9);
+  box-shadow: var(--shadow-soft);
 }

@@ -49,7 +49,7 @@ function Stat({ label, value }: { label: string; value: number }) {
         className="mt-1.5 h-2 overflow-hidden rounded-full bg-paper"
       >
         <div
-          className="h-full rounded-full bg-gold-500"
+          className="h-full rounded-full bg-brand-500"
           style={{ width: `${ratio * 100}%` }}
         />
       </div>
@@ -70,7 +70,7 @@ export function CardDetailPanel({ card, previous, next, closeHref, owned=null }:
         href={closeHref}
         scroll={false}
         aria-label="Close details"
-        className={`absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-soft hover:bg-gold-100 ${focusRing}`}
+        className={`absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-soft hover:bg-brand-100 ${focusRing}`}
       >
         <X size={18} aria-hidden />
       </Link>
@@ -134,7 +134,7 @@ export function CardDetailPanel({ card, previous, next, closeHref, owned=null }:
           <Link
             href={previous.href}
             scroll={false}
-            className={`flex min-w-0 items-center gap-1 rounded-lg py-1 pr-2 font-semibold hover:text-gold-500 ${focusRing}`}
+            className={`flex min-w-0 items-center gap-1 rounded-lg py-1 pr-2 font-semibold hover:text-brand-500 ${focusRing}`}
           >
             <ChevronLeft size={16} aria-hidden className="shrink-0" />
             <span className="truncate">{previous.name}</span>
@@ -150,7 +150,7 @@ export function CardDetailPanel({ card, previous, next, closeHref, owned=null }:
           <Link
             href={next.href}
             scroll={false}
-            className={`flex min-w-0 items-center gap-1 rounded-lg py-1 pl-2 font-semibold hover:text-gold-500 ${focusRing}`}
+            className={`flex min-w-0 items-center gap-1 rounded-lg py-1 pl-2 font-semibold hover:text-brand-500 ${focusRing}`}
           >
             <span className="shrink-0 font-normal text-mute">
               #{formatCardNumber(next.number)}

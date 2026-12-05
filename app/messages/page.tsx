@@ -17,12 +17,6 @@ export default async function MessagesPage() {
     <div className="relative overflow-x-clip">
       <AutoRefresh intervalMs={10_000} />
 
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -left-2 -top-6 select-none font-display text-[9rem] font-extrabold leading-none text-white md:text-[16rem]"
-      >
-        Chat
-      </span>
 
       <div className="relative mx-auto max-w-3xl">
         <header className="mb-6">
@@ -39,10 +33,10 @@ export default async function MessagesPage() {
               <li key={conversation.id}>
                 <Link
                   href={`/messages/${conversation.id}`}
-                  className={`block rounded-[28px] bg-white px-6 py-4 shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                  className={`block surface px-6 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                     conversation.unreadCount > 0
-                      ? "ring-2 ring-gold-500"
-                      : "hover:bg-white/80"
+                      ? "ring-2 ring-brand-500"
+                      : "hover:bg-brand-100/50"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -50,12 +44,12 @@ export default async function MessagesPage() {
                       <p className="flex items-center gap-2 font-semibold">
                         {conversation.title}
                          {conversation.isGuild && (
-                          <span className="rounded-md bg-gold-100 px-2 py-0.5 text-xs font-bold text-[#7a5a10]">
+                          <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-bold text-brand-700">
                             Guild
                           </span>
                         )}
                         {conversation.unreadCount > 0 && (
-                          <span className="rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-white">
+                          <span className="rounded-full bg-brand-500 px-2 py-0.5 text-xs font-bold text-white">
                             {conversation.unreadCount}
                             <span className="sr-only"> unread</span>
                           </span>
@@ -80,7 +74,7 @@ export default async function MessagesPage() {
             ))}
           </ul>
         ) : (
-          <div className="rounded-[28px] bg-white p-10 text-center shadow-soft">
+          <div className="surface p-10 text-center ">
             <h2 className="font-display text-xl font-bold">
               No conversations yet
             </h2>

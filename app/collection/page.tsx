@@ -1,3 +1,4 @@
+import { SubTabs } from "@/src/components/ui/SubTabs"; 
 import { Pagination } from "@/src/components/ui/Pagination";
 import { listCardsQuerySchema, parseCardNumber, parseListCardsQuery } from "@/src/features/cards/cards.schema";
 import { getCardDetail, listCards } from "@/src/features/cards/cards.service";
@@ -50,17 +51,12 @@ export default async function CollectionPage({
 
   return (
     <div className="relative overflow-x-clip">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -left-2 -top-6 select-none font-display text-[9rem] font-extrabold leading-none text-white md:text-[16rem]"
-      >
-        Cards
-      </span>
 
       <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section>
           <header className="mb-6">
             <h1 className="font-display text-4xl font-extrabold">Collection</h1>
+            <SubTabs items={[{ href: "/collection", label: "All cards" }, { href: "/inventory", label: "My cards" }]} />
             <p className="mt-1 text-mute">
               {items.length > 0
                 ? `Showing ${from}–${to} of ${total} cards`
@@ -100,7 +96,7 @@ export default async function CollectionPage({
                 </div>
               </>
             ) : (
-              <div className="rounded-[28px] bg-white p-10 text-center shadow-soft">
+              <div className="surface p-10 text-center ">
                 <h2 className="font-display text-xl font-bold">
                   {total === 0
                     ? "No cards match these filters"
@@ -150,15 +146,15 @@ export default async function CollectionPage({
               owned={ownedByCardId ? (ownedByCardId.get(detail.card.id) ?? 0) : null}
             />
           ) : (
-            <div className="rounded-[32px] bg-white p-6 shadow-soft">
+            <div className="surface p-6">
               <div className="relative h-56 overflow-hidden rounded-2xl bg-linear-to-b from-[#f8f8fa] to-[#ecedf2]">
                 <span aria-hidden className="ruler absolute inset-y-4 left-3 w-2" />
                 <div
                   aria-hidden
                   className="absolute left-1/2 top-4 flex -translate-x-1/2 gap-1.5"
                 >
-                  <span className="block h-48 w-14 -skew-x-12 bg-gold-200" />
-                  <span className="block h-48 w-5 -skew-x-12 bg-gold-400" />
+                  <span className="block h-48 w-14 -skew-x-12 bg-[#f9cde1]" />
+                  <span className="block h-48 w-5 -skew-x-12 bg-[#f09fc6]" />
                 </div>
               </div>
               <h2 className="mt-5 font-display text-xl font-bold">Card details</h2>

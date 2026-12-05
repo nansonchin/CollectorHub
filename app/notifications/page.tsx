@@ -21,12 +21,6 @@ export default async function NotificationsPage() {
 
   return (
     <div className="relative overflow-x-clip">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -left-2 -top-6 select-none font-display text-[9rem] font-extrabold leading-none text-white md:text-[16rem]"
-      >
-        News
-      </span>
       <div className="relative mx-auto max-w-3xl">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -53,10 +47,10 @@ export default async function NotificationsPage() {
                 <li key={notification.id}>
                   <Link
                     href={href}
-                    className={`block rounded-[28px] px-6 py-4 shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                    className={`block surface px-6 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                       isUnread
-                        ? "bg-white ring-2 ring-gold-500"
-                        : "bg-white/70 hover:bg-white"
+                        ? "ring-2 ring-brand-500"
+                        : "opacity-90 hover:opacity-100"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -64,7 +58,7 @@ export default async function NotificationsPage() {
                         <p className="flex items-center gap-2 font-semibold">
                           {title}
                           {isUnread && (
-                            <span className="rounded-md bg-gold-100 px-2 py-0.5 text-xs font-bold text-[#7a5a10]">
+                            <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-bold text-brand-700">
                               New
                             </span>
                           )}
@@ -81,7 +75,7 @@ export default async function NotificationsPage() {
             })}
           </ul>
         ) : (
-          <div className="rounded-[28px] bg-white p-10 text-center shadow-soft">
+          <div className="surface p-10 text-center ">
             <h2 className="font-display text-xl font-bold">Nothing here yet</h2>
             <p className="mt-1 text-mute">
               Trade offers, quest updates, sales and reviews will show up here.

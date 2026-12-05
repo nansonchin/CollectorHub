@@ -29,8 +29,8 @@ function Chip({
       aria-current={active ? "true" : undefined}
       className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${focusRing} ${
         active
-          ? "bg-ink text-white"
-          : "bg-white text-ink/70 shadow-soft hover:bg-gold-100"
+          ? "bg-fresh-lime text-ink"
+          : "bg-white text-ink/70 shadow-soft hover:bg-brand-100"
       }`}
     >
       {children}
@@ -71,7 +71,7 @@ export function CollectionFilters({
         action={basePath}
         method="get"
         role="search"
-        className="flex items-center gap-2 rounded-2xl bg-white p-2 pl-5 shadow-soft"
+        className="flex items-center gap-2 rounded-2xl bg-white/85 p-2 pl-5 shadow-soft backdrop-blur-md"
       >
         {element && <input type="hidden" name="element" value={element} />}
         {rarity && <input type="hidden" name="rarity" value={rarity} />}
@@ -87,7 +87,7 @@ export function CollectionFilters({
         <button
           type="submit"
           aria-label="Search"
-          className={`grid size-11 shrink-0 place-items-center rounded-xl bg-gold-500 text-white ${focusRing}`}
+          className={`grid size-11 shrink-0 place-items-center rounded-xl bg-brand-500 text-white ${focusRing}`}
         >
           <Search size={18} aria-hidden />
         </button>

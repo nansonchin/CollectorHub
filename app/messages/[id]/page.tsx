@@ -40,7 +40,7 @@ export default async function ConversationPage({
           <h1 className="mt-1 font-display text-3xl font-extrabold">
             {thread.other.name}
             {isGuild && (
-              <span className="ml-3 align-middle rounded-md bg-gold-100 px-2.5 py-1 text-xs font-bold text-[#7a5a10]">
+              <span className="ml-3 align-middle rounded-md bg-brand-100 px-2.5 py-1 text-xs font-bold text-brand-700">
                 Guild chat
               </span>
             )}
@@ -48,7 +48,7 @@ export default async function ConversationPage({
         </div>
            <Link
           href={isGuild ? `/guilds/${thread.other.id}` : `/players/${thread.other.id}`}
-          className="rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-soft hover:bg-gold-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-soft hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           {isGuild ? "View guild" : "View profile"}
         </Link>
