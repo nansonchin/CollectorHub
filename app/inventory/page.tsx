@@ -1,7 +1,15 @@
+import { GoldPill } from "@/src/components/ui/GoldPill";
 import { SubTabs } from "@/src/components/ui/SubTabs";
-import { formatCardNumber, RARITY_META } from "@/src/features/cards/cards.meta";
+import {
+  ELEMENT_META,
+  formatCardNumber,
+  RARITY_META,
+} from "@/src/features/cards/cards.meta";
 import { collectionHref } from "@/src/features/cards/cards.url";
+import { CardArt } from "@/src/features/cards/components/CardArt";
 import { CardTile } from "@/src/features/cards/components/CardTile";
+import { InventorySlot } from "@/src/features/cards/components/InventorySlot";
+import { TiltCard } from "@/src/features/cards/components/TiltCard";
 import {
   getInventoryOverview,
   getWalletBalance,
@@ -22,13 +30,53 @@ import { redirect } from "next/navigation";
 
 export const metadata = { title: "Inventory · CollectorHub" };
 
+type SearchParams = Record<string, string | string[] | undefined>;
+
+type Tab = "cards" | "listings" | "reservations";
+
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
-export default async function InventoryPage() {
+const first = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
+
+const inventoryHref = (tab: Tab, card?: number) => {
+  const params = new URLSearchParams();
+  if (tab !== "cards") params.set("tab", tab);
+  if (card) params.set("card", String(card));
+  const qs = params.toString();
+  return qs ? `/inventory?${qs}` : `/inventory`;
+};
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-xl bg-paper px-2 py-2.5">
+      <p className="font-display text-xl font-extrabold leading-none">
+        {value}
+      </p>
+      <p className="mt-1 text-xs text-mute">{label}</p>
+    </div>
+  );
+}
+
+export default async function InventoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   const session = await getSession();
   if (!session) redirect("/sign-in");
   await tryExpireStaleReservation();
+
+  const sp = await searchParams;
+  const requestedTab = first(sp.tab);
+
+  const tab: Tab =
+    requestedTab === "listings" || requestedTab === "reservations"
+      ? requestedTab
+      : "cards";
+
+  const cardNumber = Number(first(sp.card));
 
   const [overview, listings, reservations, balance] = await Promise.all([
     getInventoryOverview(session.user.id),
@@ -41,194 +89,226 @@ export default async function InventoryPage() {
   const percent =
     totalCards === 0 ? 0 : Math.round((ownedCards / totalCards) * 100);
 
+  // card show in the detail panels
+
+  const selected =
+    items.find((item) => item.card.number === cardNumber) ?? items[0];
+  const emptySlots = Math.max(0, totalCards - ownedCards);
+
+  const tabs: { id: Tab; label: string; count?: number; urgent?: boolean }[] = [
+    { id: "cards", label: "Cards", count: ownedCards },
+    { id: "listings", label: "Listings", count: listings.length },
+    {
+      id: "reservations",
+      label: "Reservations",
+      count: reservations.length,
+      urgent: reservations.length > 0,
+    },
+  ];
+
   return (
-    <div className="relative overflow-x-clip">
-
-      <div className="relative">
-        <header className="mb-6">
-          <h1 className="font-display text-4xl font-extrabold">Inventory</h1>
-          <SubTabs items={[{ href: "/collection", label: "All cards" }, { href: "/inventory", label: "My cards" }]} />
-          <p className="mt-1 text-mute">
-            {copies} {copies === 1 ? "card" : "cards"} in total, {ownedCards}{" "}
-            different
-          </p>
-        </header>
-
-        <section
-          aria-label="Collection progress"
-          className="surface p-6 sm:p-8"
+    <div>
+      <header className="mb-6">
+        <h1 className="font-display text-4xl font-extrabold">Inventory</h1>
+        <SubTabs
+          items={[
+            { href: "/collection", label: "All cards" },
+            { href: "/inventory", label: "My cards" },
+          ]}
+        />
+        <p className="mt-1 text-mute">
+          {copies} {copies === 1 ? "card" : "cards"} in total, {ownedCards}{" "}
+          different
+        </p>
+      </header>
+      <section
+        aria-label="Collection progress"
+        className="surface mb-6 flex flex-wrap items-center gap-6 p-6 sm:p-8"
+      >
+        <div
+          role="img"
+          aria-label={`${ownedCards} of ${totalCards} cards collected`}
+          className="grid size-28 shrink-0 place-items-center rounded-full"
+          style={{
+            background: `conic-gradient(#0e9aa7 ${percent}%, #d9f3f3 0)`,
+          }}
         >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <p className="font-display text-5xl font-extrabold leading-none">
-              {ownedCards}
-              <span className="text-mute"> / {totalCards}</span>
-            </p>
-            <p className="text-sm font-semibold text-mute">
-              {percent}% of the catalog collected
-            </p>
+          <div className="grid size-[88px] place-items-center rounded-full bg-white font-display text-2xl font-extrabold">
+            {percent}%
           </div>
-
-          <div
-            role="img"
-            aria-label={`${ownedCards} of ${totalCards} cards collected`}
-            className="mt-5 h-3 overflow-hidden rounded-full bg-paper"
-          >
-            <div
-              className="h-full rounded-full bg-brand-500"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-2xl font-extrabold">
+            {ownedCards}{" "}
+            <span className="text-mute">of {totalCards} cards collected</span>
+          </p>
+          <p className="mt-0.5 text-sm text-mute">
+            {copies} {copies === 1 ? "card" : "cards"} in total
+          </p>
+          <ul className="mt-4 space-y-1.5">
             {byRarity.map(({ rarity, owned, total }) => (
-              <li key={rarity} className="rounded-2xl bg-paper px-4 py-3">
-                <p className="text-sm font-semibold text-mute">
-                  {RARITY_META[rarity].label}
-                </p>
-                <p className="mt-0.5 font-display text-xl font-bold">
-                  {owned}
-                  <span className="text-mute"> / {total}</span>
-                </p>
+              <li
+                key={rarity}
+                className="grid grid-cols-[88px_1fr_56px] items-center gap-3 text-sm"
+              >
+                <span className="text-mute">{RARITY_META[rarity].label}</span>
+                <div className="h-1.5 overflow-hidden rounded-full bg-paper">
+                  <div
+                    className="h-full rounded-full bg-brand-500"
+                    style={{
+                      width: `${total === 0 ? 0 : (owned / total) * 100}%`,
+                      background:
+                        "linear-gradient(90deg, #9be82a 0%, #0e9aa7 100%)",
+                    }}
+                  />
+                </div>
+                <b className="text-right tabular-nums">
+                  {owned}/{total}
+                </b>
               </li>
             ))}
           </ul>
-        </section>
-
-        {reservations.length > 0 && (
-          <section aria-labelledby="reservations-heading" className="mt-10">
-            <h2
-              id="reservations-heading"
-              className="font-display text-2xl font-bold"
+        </div>
+      </section>
+      <nav
+        aria-label="Inventory sections"
+        className="mb-6 flex flex-wrap gap-2"
+      >
+        {tabs.map((t) => {
+          const active = t.id === tab;
+          return (
+            <Link
+              key={t.id}
+              href={inventoryHref(t.id)}
+              aria-current={active ? "page" : undefined}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${focusRing} ${
+                active ? "bg-ink text-white" : "bg-white/80 hover:bg-brand-100"
+              }`}
             >
-              Your reservations
-            </h2>
-            <ul className="mt-5 space-y-3">
-              {reservations.map((reservation) => {
-                const { listing } = reservation;
-                const total = listing.quantity * listing.unitPrice;
-                return (
-                  <li
-                    key={reservation.id}
-                    className="surface flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4 "
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display text-lg font-bold">
-                        {listing.card.name}
-                      </p>
-                      <p className="text-sm text-mute">
-                        N°{formatCardNumber(listing.card.number)}
-                        {listing.quantity > 1 && ` · ×${listing.quantity}`} · by{" "}
-                        {listing.seller.name}
-                      </p>
-                      <p className="mt-0.5 text-sm font-semibold text-brand-700">
-                        {formatTimeLeft(reservation.expiresAt)} left
-                      </p>
-                    </div>
-                    <p className="font-display text-xl font-bold">
-                      {total.toLocaleString("en-US")}{" "}
-                      <span className="text-sm font-semibold text-mute">
-                        Gold
-                      </span>
-                    </p>
-                    <div className="grid w-52 grid-cols-2 gap-2">
-                      <BuyDialog
-                        listingId={listing.id}
-                        cardName={listing.card.name}
-                        quantity={listing.quantity}
-                        total={total}
-                        balance={balance}
-                      />
-                      <ReleaseButton reservationId={reservation.id} />
+              {t.label}
+              {t.count !== undefined && (
+                <span
+                  className={`grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold leading-5 ${
+                    active
+                      ? "bg-white/25 text-white"
+                      : t.urgent
+                        ? "bg-fresh-pink text-white"
+                        : "bg-paper text-mute"
+                  }`}
+                >
+                  {t.count}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+      {tab === "cards" &&
+        (items.length > 0 && selected ? (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+            <div>
+              <p className="mb-3 text-sm text-mute">
+                {ownedCards} of {totalCards} slots filled. Dashed slots are
+                cards you have not found yet
+              </p>
+              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5">
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <InventorySlot
+                      href={inventoryHref("cards", item.card.number)}
+                      selected={item.id === selected.id}
+                      quantity={item.quantity}
+                      reservedQuantity={item.reservedQuantity}
+                      card={item.card}
+                    />
+                  </li>
+                ))}
+                {Array.from({ length: emptySlots }, (_, i) => (
+                  <li key={`empty-${i}`}>
+                    <div
+                      role="img"
+                      aria-label="Not collected yet"
+                      className="grid aspect-square place-items-center rounded-2xl border-2 border-dashed border-ink/15 text-2xl font-bold text-ink/20"
+                    >
+                      ?
                     </div>
                   </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-
-        {listings.length > 0 && (
-          <section aria-labelledby="listings-heading" className="mt-10">
-            <h2
-              id="listings-heading"
-              className="font-display text-2xl font-bold"
-            >
-              Your listings
-            </h2>
-            <ul className="mt-5 space-y-3">
-              {listings.map((listing) => (
-                <li
-                  key={listing.id}
-                  className="surface flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4 "
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="font-display text-lg font-bold">
-                      {listing.card.name}
-                    </p>
-                    <p className="text-sm text-mute">
-                      N°{formatCardNumber(listing.card.number)} · ×
-                      {listing.quantity} at{" "}
-                      {listing.unitPrice.toLocaleString("en-US")} Gold each
-                    </p>
-                  </div>
-                  <p className="font-display text-xl font-bold">
-                    {(listing.quantity * listing.unitPrice).toLocaleString(
-                      "en-US",
-                    )}{" "}
-                    <span className="text-sm font-semibold text-mute">
-                      Gold
-                    </span>
-                  </p>
-                  {listing.status === "AVAILABLE" ? (
-                    <CancelListingButton listingId={listing.id} />
-                  ) : (
-                    <p className="text-sm font-semibold text-brand-700">
-                      Reserved
-                      {listing.reservations[0] &&
-                        ` · ${formatTimeLeft(listing.reservations[0].expiresAt)} left`}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <h2 className="mt-10 font-display text-2xl font-bold">Your cards</h2>
-
-        {items.length > 0 ? (
-          <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {items.map((item) => {
-              const available = item.quantity - item.reservedQuantity;
+                ))}
+              </ul>
+            </div>
+            {(() => {
+              const { card } = selected;
+              const available = selected.quantity - selected.reservedQuantity;
+              const el = ELEMENT_META[card.element];
               return (
-                <li key={item.id}>
-                  <Link
-                    href={collectionHref({ card: item.card.number })}
-                    className={`block rounded-[28px] ${focusRing}`}
-                  >
-                    <CardTile
-                      card={item.card}
-                      owned={item.quantity > 1 ? item.quantity : null}
-                    />
-                  </Link>
-                  <div className="mt-3 flex items-center justify-between gap-2 px-1">
-                    <p className="text-sm text-mute">
-                      {available} available
-                      {item.reservedQuantity > 0 &&
-                        ` · ${item.reservedQuantity} listed`}
-                    </p>
-                    <SellDialog
-                      cardId={item.card.id}
-                      cardName={item.card.name}
-                      available={available}
-                    />
+                <aside
+                  aria-label="Selected card"
+                  className="surface p-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
+                >
+                  <div className="grid place-items-center rounded-2xl bg-[radial-gradient(80%_60%_at_50%_38%,#1b8c97,#08181b_72%)] py-8">
+                    <TiltCard
+                      finish={card.rarity}
+                      className="aspect-[5/7] w-48 overflow-hidden rounded-[14px] shadow-2xl"
+                    >
+                      <CardArt
+                        key={card.number}
+                        src={card.imageUrl}
+                        alt={card.name}
+                        number={card.number}
+                        element={card.element}
+                        fit="cover"
+                      />
+                    </TiltCard>
                   </div>
-                </li>
+                  <div className="p-3">
+                    <h2 className="font-display text-2xl font-extrabold">
+                      {card.name}
+                    </h2>
+                    <p className="mt-2 flex flex-wrap gap-2">
+                      <span
+                        className={`rounded-md px-2.5 py-1 text-xs font-bold ${el.chip}`}
+                      >
+                        {el.label}
+                      </span>
+                      <span className="rounded-md bg-brand-100 px-2.5 py-1 text-xs font-bold text-brand-700">
+                        {RARITY_META[card.rarity].label}
+                      </span>
+                      <span className="rounded-md bg-paper px-2.5 py-1 text-xs font-bold text-mute">
+                        N°{formatCardNumber(card.number)}
+                      </span>
+                    </p>
+
+                    <div className="my-4 grid grid-cols-3 gap-2 text-center">
+                      <Stat label="Owned" value={selected.quantity} />
+                      <Stat label="Available" value={available} />
+                      <Stat label="Listed" value={selected.reservedQuantity} />
+                    </div>
+
+                    {available > 0 ? (
+                      <SellDialog
+                        cardId={card.id}
+                        cardName={card.name}
+                        available={available}
+                      />
+                    ) : (
+                      <p className="rounded-xl bg-paper px-4 py-3 text-sm text-mute">
+                        Every copy is listed. Cancel a listing to free one up.
+                      </p>
+                    )}
+
+                    <Link
+                      href={collectionHref({ card: card.number })}
+                      className={`mt-4 inline-block text-sm font-semibold underline underline-offset-4 ${focusRing}`}
+                    >
+                      View in Collection
+                    </Link>
+                  </div>
+                </aside>
               );
-            })}
-          </ul>
+            })()}
+          </div>
         ) : (
-          <div className="surface mt-5 p-10 text-center ">
+          <div className="surface p-10 text-center">
             <h3 className="font-display text-xl font-bold">
               Your inventory is empty
             </h3>
@@ -242,8 +322,100 @@ export default async function InventoryPage() {
               Open collection
             </Link>
           </div>
-        )}
-      </div>
+        ))}{" "}
+      {tab === "listings" &&
+        (listings.length > 0 ? (
+          <ul className="space-y-3">
+            {listings.map((listing) => (
+              <li
+                key={listing.id}
+                className="surface flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-lg font-bold">
+                    {listing.card.name}
+                  </p>
+                  <p className="text-sm text-mute">
+                    N°{formatCardNumber(listing.card.number)} · ×
+                    {listing.quantity} at{" "}
+                    {listing.unitPrice.toLocaleString("en-US")} Gold each
+                  </p>
+                </div>
+                <GoldPill amount={listing.quantity * listing.unitPrice} />
+                {listing.status === "AVAILABLE" ? (
+                  <CancelListingButton listingId={listing.id} />
+                ) : (
+                  <p className="text-sm font-semibold text-brand-700">
+                    Reserved
+                    {listing.reservations[0] &&
+                      ` · ${formatTimeLeft(listing.reservations[0].expiresAt)} left`}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="surface p-10 text-center">
+            <h3 className="font-display text-xl font-bold">Nothing listed</h3>
+            <p className="mt-1 text-mute">
+              Pick a card on the Cards tab and press List for sale.
+            </p>
+          </div>
+        ))}
+      {/* ---------- TAB: Reservations ---------- */}
+      {tab === "reservations" &&
+        (reservations.length > 0 ? (
+          <ul className="space-y-3">
+            {reservations.map((reservation) => {
+              const { listing } = reservation;
+              const total = listing.quantity * listing.unitPrice;
+              return (
+                <li
+                  key={reservation.id}
+                  className="surface flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-lg font-bold">
+                      {listing.card.name}
+                    </p>
+                    <p className="text-sm text-mute">
+                      N°{formatCardNumber(listing.card.number)}
+                      {listing.quantity > 1 && ` · ×${listing.quantity}`} · by{" "}
+                      {listing.seller.name}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-brand-700">
+                      {formatTimeLeft(reservation.expiresAt)} left
+                    </p>
+                  </div>
+                  <GoldPill amount={total} />
+                  <div className="grid w-52 grid-cols-2 gap-2">
+                    <BuyDialog
+                      listingId={listing.id}
+                      cardName={listing.card.name}
+                      quantity={listing.quantity}
+                      total={total}
+                      balance={balance}
+                    />
+                    <ReleaseButton reservationId={reservation.id} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="surface p-10 text-center">
+            <h3 className="font-display text-xl font-bold">No reservations</h3>
+            <p className="mt-1 text-mute">
+              Reserve a card on the Market to hold it for a short time.
+            </p>
+            <Link
+              href="/market"
+              className={`mt-5 inline-flex h-11 items-center rounded-full bg-ink px-6 text-sm font-semibold text-white ${focusRing}`}
+            >
+              Open Market
+            </Link>
+          </div>
+        ))}
     </div>
   );
 }
