@@ -1,3 +1,5 @@
+"use client"; 
+
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
@@ -12,7 +14,7 @@ import { TiltCard } from "./TiltCard";
 
 const MAX_STAT = 400;
 
-type Neighbor = { number: number; name: string; href: string } | null;
+type Neighbor = { number?: number; name: string; href?: string } | null;
 
 type Props = {
   card: {
@@ -27,7 +29,9 @@ type Props = {
   };
   previous: Neighbor;
   next: Neighbor;
-  closeHref: string;
+  closeHref?: string; 
+  onSelect?: (number: number) => void; 
+  onClose?: () => void;
   owned?:number | null;
 };
 
@@ -57,7 +61,56 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-export function CardDetailPanel({ card, previous, next, closeHref, owned=null }: Props) {
+function NeighborControl({
+  side,
+  item,
+  onSelect,
+}: {
+  side: "previous" | "next";
+  item: NonNullable<Neighbor>;
+  onSelect?: (number: number) => void;
+}) {
+  const content =
+    side === "previous" ? (
+      <>
+        <ChevronLeft size={16} aria-hidden className="shrink-0" />
+        <span className="truncate">{item.name}</span>
+        {item.number !== undefined && (
+          <span className="shrink-0 font-normal text-mute">#{formatCardNumber(item.number)}</span>
+        )}
+      </>
+    ) : (
+      <>
+        {item.number !== undefined && (
+          <span className="shrink-0 font-normal text-mute">#{formatCardNumber(item.number)}</span>
+        )}
+        <span className="truncate">{item.name}</span>
+        <ChevronRight size={16} aria-hidden className="shrink-0" />
+      </>
+    );
+  const className = `flex min-w-0 items-center gap-1 rounded-lg py-1 ${
+    side === "previous" ? "pr-2" : "pl-2"
+  } font-semibold hover:text-brand-500 ${focusRing}`;
+
+  if (item.href) {
+    return (
+      <Link href={item.href} scroll={false} className={className}>
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => item.number !== undefined && onSelect?.(item.number)}
+      className={className}
+    >
+      {content}
+    </button>
+  );
+}
+
+export function CardDetailPanel({ card, previous, next, closeHref, onSelect, onClose, owned=null }: Props) {
   const element = ELEMENT_META[card.element];
   const rarity = RARITY_META[card.rarity];
 
@@ -66,15 +119,25 @@ export function CardDetailPanel({ card, previous, next, closeHref, owned=null }:
       aria-label={`${card.name} details`}
       className="relative rounded-t-[32px] bg-white p-6 shadow-soft lg:rounded-[32px]"
     >
-      <Link
-        href={closeHref}
-        scroll={false}
-        aria-label="Close details"
-        className={`absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-soft hover:bg-brand-100 ${focusRing}`}
-      >
-        <X size={18} aria-hidden />
-      </Link>
-
+      {onClose ? (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close details"
+          className={`absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-soft hover:bg-brand-100 ${focusRing}`}
+        >
+          <X size={18} aria-hidden />
+        </button>
+      ) : (
+        <Link
+          href={closeHref ?? "/collection"}
+          scroll={false}
+          aria-label="Close details"
+          className={`absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-soft hover:bg-brand-100 ${focusRing}`}
+        >
+          <X size={18} aria-hidden />
+        </Link>
+      )}
       <div className="grid place-items-center rounded-2xl bg-[radial-gradient(80%_60%_at_50%_38%,#1b8c97,#08181b_72%)] py-8">
         <TiltCard
           finish={card.rarity}
@@ -131,33 +194,12 @@ export function CardDetailPanel({ card, previous, next, closeHref, owned=null }:
         className="mt-6 flex items-center justify-between gap-2 rounded-2xl bg-paper px-3 py-2 text-sm"
       >
         {previous ? (
-          <Link
-            href={previous.href}
-            scroll={false}
-            className={`flex min-w-0 items-center gap-1 rounded-lg py-1 pr-2 font-semibold hover:text-brand-500 ${focusRing}`}
-          >
-            <ChevronLeft size={16} aria-hidden className="shrink-0" />
-            <span className="truncate">{previous.name}</span>
-            <span className="shrink-0 font-normal text-mute">
-              #{formatCardNumber(previous.number)}
-            </span>
-          </Link>
+          <NeighborControl side="previous" item={previous} onSelect={onSelect} />
         ) : (
           <span />
         )}
-
         {next ? (
-          <Link
-            href={next.href}
-            scroll={false}
-            className={`flex min-w-0 items-center gap-1 rounded-lg py-1 pl-2 font-semibold hover:text-brand-500 ${focusRing}`}
-          >
-            <span className="shrink-0 font-normal text-mute">
-              #{formatCardNumber(next.number)}
-            </span>
-            <span className="truncate">{next.name}</span>
-            <ChevronRight size={16} aria-hidden className="shrink-0" />
-          </Link>
+          <NeighborControl side="next" item={next} onSelect={onSelect} />
         ) : (
           <span />
         )}
