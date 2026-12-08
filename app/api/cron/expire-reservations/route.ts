@@ -1,6 +1,6 @@
 import { expireStaleReservations } from "@/src/features/market/market.service";
 import { pruneOldNotifications } from "@/src/features/notifications/notifications.service";
-import { expireStaleQuests } from "@/src/features/quests/quests.service";
+import { expireStaleQuests } from "@/src/features/quests/Quests.service";
 import { expireStaleTrades } from "@/src/features/trades/trades.service";
 import { NextResponse } from "next/server";
 

@@ -3,7 +3,7 @@ import {
   QuestError,
   abandonQuest,
   acceptQuest,
-} from "../src/features/quests/quests.service";
+} from "../src/features/quests/Quests.service";
 import { prisma } from "../src/lib/prisma";
 
 // 并发实验：两个玩家在同一瞬间接同一个委托。

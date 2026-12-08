@@ -20,7 +20,7 @@ import {
   listQuestableCards,
   listReadyQuestIds,
   tryExpireStaleQuests,
-} from "@/src/features/quests/quests.service";
+} from "@/src/features/quests/Quests.service";
 import { getSession } from "@/src/lib/session";
 import { formatTimeLeft } from "@/src/lib/time";
 import { Check, Coins } from "lucide-react";
