@@ -4,9 +4,9 @@ import { prisma } from "@/src/lib/prisma";
 import { MAX_REPORTS_PER_DAY, ResolveActionId } from "./moderation.config";
 import { Tx } from "../economy/wallet.service";
 import { releaseAllTradesForUser } from "../trades/trades.service";
-import { releaseAllQuestsForUser } from "../quests/quests.service";
 import { notify } from "../notifications/notifications.service";
 import { removeUserFromGuilds } from "../guilds/guilds.service";
+import { releaseAllQuestsForUser } from "../quests/Quests.service";
 
 // admin || moderator function reporting
 export type ModerationErrorCode =
