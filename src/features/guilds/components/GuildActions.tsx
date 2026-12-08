@@ -1,5 +1,4 @@
 "use client"
-import { refresh } from "next/cache";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { MAX_REQUEST_MESSAGE } from "../guilds.config";
@@ -8,6 +7,7 @@ type Props = {
   guildId: string;
   guildName: string;
   mode: "request" | "cancel-request" | "leave" | "disband";
+  compact?: boolean; 
 };
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -24,11 +24,14 @@ const ERROR_MESSAGES: Record<string, string> = {
   UNAUTHORIZED: "Your session has expired. Please sign in again.",
 };
 
-const buttonBase =
+const BUTTON_BASE =
   "h-11 rounded-full px-6 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-60";
+const BUTTON_COMPACT =
+  "h-9 rounded-full px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-60";
 
-export function GuildActions({ guildId, guildName, mode }: Props) {
+export function GuildActions({ guildId, guildName, mode, compact = false }: Props) {
   const router = useRouter();
+  const buttonBase = compact ? BUTTON_COMPACT : BUTTON_BASE; // CHANGED
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
   const [typedName, setTypedName] = useState("");
@@ -54,7 +57,8 @@ export function GuildActions({ guildId, guildName, mode }: Props) {
         );
         setConfirmingLeave(false);
         router.refresh();
-        refresh;
+
+        return;
       }
 
       dialogRef.current?.close();
@@ -92,7 +96,7 @@ export function GuildActions({ guildId, guildName, mode }: Props) {
               if (event.target === event.currentTarget && !pending)
                 dialogRef.current?.close();
             }}
-            className="m-auto w-[min(92vw,26rem)] rounded-[28px] bg-white p-0 text-ink shadow-soft backdrop:bg-ink/40"
+            className="surface m-auto w-[min(92vw,26rem)] p-0 text-ink backdrop:bg-ink/40"
           >
             <form
               onSubmit={(event) => {
@@ -132,7 +136,7 @@ export function GuildActions({ guildId, guildName, mode }: Props) {
                   type="button"
                   onClick={() => dialogRef.current?.close()}
                   disabled={pending}
-                  className={`${buttonBase} bg-paper hover:bg-gold-100`}
+                  className={`${buttonBase} bg-paper hover:bg-brand-100`}
                 >
                   Cancel
                 </button>
@@ -158,7 +162,7 @@ export function GuildActions({ guildId, guildName, mode }: Props) {
               method: "DELETE",
             })
           }
-          className={`${buttonBase} bg-paper hover:bg-gold-100`}
+          className={`${buttonBase} bg-paper hover:bg-brand-100`}
         >
           {pending ? "Cancelling…" : "Cancel request"}
         </button>
@@ -171,7 +175,7 @@ export function GuildActions({ guildId, guildName, mode }: Props) {
               type="button"
               onClick={() => setConfirmingLeave(false)}
               disabled={pending}
-              className={`${buttonBase} bg-paper hover:bg-gold-100`}
+              className={`${buttonBase} bg-paper hover:bg-brand-100`}
             >
               Stay
             </button>
@@ -190,7 +194,7 @@ export function GuildActions({ guildId, guildName, mode }: Props) {
           <button
             type="button"
             onClick={() => setConfirmingLeave(true)}
-            className={`${buttonBase} bg-paper hover:bg-gold-100`}
+            className={`${buttonBase} bg-paper hover:bg-brand-100`}
           >
             Leave guild
           </button>
@@ -214,7 +218,7 @@ export function GuildActions({ guildId, guildName, mode }: Props) {
               if (event.target === event.currentTarget && !pending)
                 dialogRef.current?.close();
             }}
-            className="m-auto w-[min(92vw,26rem)] rounded-[28px] bg-white p-0 text-ink shadow-soft backdrop:bg-ink/40"
+            className="surface m-auto w-[min(92vw,26rem)] p-0 text-ink backdrop:bg-ink/40"
           >
             <div className="space-y-4 p-7">
               <h2 className="font-display text-2xl font-extrabold leading-tight">
@@ -247,7 +251,7 @@ export function GuildActions({ guildId, guildName, mode }: Props) {
                   type="button"
                   onClick={() => dialogRef.current?.close()}
                   disabled={pending}
-                  className={`${buttonBase} bg-paper hover:bg-gold-100`}
+                  className={`${buttonBase} bg-paper hover:bg-brand-100`}
                 >
                   Cancel
                 </button>

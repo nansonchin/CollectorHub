@@ -405,7 +405,7 @@ export async function listMyTrades(userId: string) {
     include: {
       proposer: { select: { id: true, name: true } },
       recipient: { select: { id: true, name: true } },
-      items: { include: { card: { select: { name: true, number: true } } } },
+      items: { include: { card: { select: { name: true, number: true, imageUrl:true,element:true,rarity:true } } } },
     },
     orderBy: { createdAt: "desc" },
     take: 50,

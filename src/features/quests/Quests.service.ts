@@ -383,12 +383,14 @@ export async function releaseAllQuestsForUser(tx: Tx, userId: string) {
   }
 }
 
-export async function listQuestBoard(query: ListCardsQuery) {
+export async function listQuestBoard(query: ListCardsQuery,onlyIds?:string[]) {
   const { page, pageSize } = query;
   const where = {
     status: "OPEN" as const,
     expiresAt: { gt: new Date() },
     card: buildCardWhere(query),
+    ...(onlyIds?{id:{in:onlyIds}}:{})
+    
   };
 
   const [items, total] = await Promise.all([
@@ -412,6 +414,33 @@ export async function listQuestBoard(query: ListCardsQuery) {
     pageSize,
     totalPages: Math.ceil(total / pageSize),
   };
+}
+
+export async function listReadyQuestIds(userId:string){
+  const items = await prisma.inventoryItem.findMany({
+    where:{userId,quantity:{gt:0}},
+    select:{cardId:true,quantity:true,reservedQuantity:true}
+  })
+
+  const available = new Map(
+    items.map((item)=>[item.cardId, item.quantity - item.reservedQuantity])
+  )
+
+  if(available.size === 0){
+    return []
+  }
+
+  const open = await prisma.quest.findMany({
+    where:{
+      status:"OPEN",
+      expiresAt:{gt:new Date()},
+      creatorId:{not:userId},
+      cardId:{in:[...available.keys()]}
+    },
+    select:{id:true,cardId:true,quantity:true}
+  })
+
+  return open.filter((quest)=>(available.get(quest.cardId)?? 0)>=quest.quantity).map((quest)=>quest.id)
 }
 
 export async function listMyQuests(userId: string) {

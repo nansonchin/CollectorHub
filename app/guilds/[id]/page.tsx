@@ -18,7 +18,7 @@ import { getSession } from "@/src/lib/session";
 import { formatTimeAgo } from "@/src/lib/time";
 import { request } from "http";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -26,16 +26,19 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 const ROLE_STYLE = {
-  OWNER: "bg-gold-500 text-white",
-  MODERATOR: "bg-gold-100 text-[#7a5a10]",
+  OWNER: "bg-brand-500 text-white",
+  MODERATOR: "bg-brand-100 text-brand-700",
   MEMBER: "bg-paper text-mute",
 } as const;
 
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
-  const detail = await getGuildDetail(id, null);
+  const session = await getSession();
+  const detail = await getGuildDetail(id, session?.user.id ?? null);
   return {
-    title: detail ? `${detail.guild.name} · CollectorHub` : "Guild not found",
+    title: detail?.viewerRole
+      ? `${detail.guild.name} · CollectorHub`
+      : "Guild · CollectorHub",
   };
 }
 
@@ -53,20 +56,24 @@ export default async function GuildPage({ params }: Props) {
     detail;
   const isFull = members.length >= MAX_GUILD_MEMBERS;
 
+  if (!viewerRole) {
+    redirect("/guilds");
+  }
+
   return (
     <div className="mx-auto max-w-4xl">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <header className="banner mb-6 flex flex-wrap items-start justify-between gap-4 p-6 sm:p-8">
         <div>
           <Link
             href="/guilds"
-            className={`text-sm font-semibold text-mute underline underline-offset-4 hover:text-ink ${focusRing}`}
+            className={`text-sm font-semibold text-white/80 underline underline-offset-4 hover:text-white ${focusRing}`}
           >
             All guilds
           </Link>
           <h1 className="mt-1 font-display text-4xl font-extrabold">
             {guild.name}
           </h1>
-          <p className="mt-1 text-mute">
+          <p className="mt-1 text-white/80">
             {members.length}/{MAX_GUILD_MEMBERS} members · founded{" "}
             {formatDateSH(guild.createdAt)}
           </p>
@@ -119,14 +126,14 @@ export default async function GuildPage({ params }: Props) {
           <Link
             href={`/guilds/${guild.id}/chat`}
             prefetch={false}
-            className={`mb-6 flex items-center justify-between gap-4 rounded-[28px] bg-white px-6 py-4 shadow-soft hover:bg-white/80 ${focusRing}`}
+            className={`surface mb-6 flex items-center justify-between gap-4 px-6 py-4 hover:bg-white/80 ${focusRing}`}
           >  <span className="font-display text-lg font-bold">Open guild chat</span>
           <span className="text-sm text-mute">Talk with all {members.length} members</span>
           </Link>
         )
       }
       {viewerRole === "OWNER" && (
-        <p className="mb-6 rounded-2xl bg-gold-100 px-5 py-3 text-sm text-[#7a5a10]">
+        <p className="mb-6 rounded-2xl bg-brand-100 px-5 py-3 text-sm text-brand-700">
           You are the owner. To leave, make another member the owner first, or
           disband the guild.
         </p>
@@ -139,7 +146,7 @@ export default async function GuildPage({ params }: Props) {
       {guild.announcement && (
         <section
           aria-label="Announcement"
-          className="mb-6 rounded-[28px] bg-white px-6 py-5 shadow-soft ring-2 ring-gold-500"
+          className="surface mb-6 px-6 py-5 ring-2 ring-brand-500"
         >
           <p className="text-sm font-semibold text-mute">
             Announcement{" "}
@@ -170,7 +177,7 @@ export default async function GuildPage({ params }: Props) {
             {requests.map((request) => (
               <li
                 key={request.userId}
-                className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[28px] bg-white px-6 py-4 shadow-soft"
+                className="surface flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4 "
               >
                 <div className="min-w-0 flex-1">
                   <Link
@@ -199,7 +206,7 @@ export default async function GuildPage({ params }: Props) {
         <h2 id="members-heading" className="font-display text-2xl font-bold">
           Members
         </h2>
-        <ul className="mt-4 divide-y divide-ink/10 rounded-[28px] bg-white px-6 shadow-soft">
+        <ul className="surface mt-4 divide-y divide-ink/10 px-6 ">
           {members.map((member) => {
             const actions: MemberAction[] = [];
             if (viewerRole && member.userId !== viewerId) {

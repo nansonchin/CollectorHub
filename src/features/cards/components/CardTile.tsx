@@ -25,8 +25,8 @@ export function CardTile({ card, selected = false,owned=null }: Props) {
 const locked = owned === 0;
   return (
     <article
-      className={`overflow-hidden rounded-[28px] bg-white shadow-soft ${
-        selected ? "ring-2 ring-gold-500" : ""
+      className={`relative overflow-hidden rounded-[28px] bg-white shadow-soft transition-transform duration-200 motion-reduce:transition-none hover:-translate-y-1.5 hover:scale-[1.03] motion-reduce:hover:transform-none ${
+        selected ? "ring-2 ring-brand-500" : ""
       }`}
     >
       <div
@@ -76,7 +76,7 @@ const locked = owned === 0;
                 key={i}
                 aria-hidden
                 className={`block size-1.5 rotate-45 ${
-                  i < rarity.tier ? "bg-gold-500" : "bg-ink/15"
+                  i < rarity.tier ? "bg-brand-500" : "bg-ink/15"
                 }`}
               />
             ))}

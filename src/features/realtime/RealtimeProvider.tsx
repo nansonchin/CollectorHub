@@ -1,8 +1,6 @@
 "use client";
 
 import { RealtimeEvent } from "@/src/lib/realtime-events";
-import { subscribe } from "diagnostics_channel";
-import { refresh } from "next/cache";
 import { useRouter } from "next/navigation";
 import {
   createContext,

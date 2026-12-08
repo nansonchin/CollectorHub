@@ -1,4 +1,3 @@
-import { TopNav } from "@/src/components/layout/TopNav";
 import { Metadata } from "next";
 import { Figtree, Syne } from "next/font/google";
 import { ReactNode } from "react";
@@ -9,6 +8,8 @@ import { countIncomingTrades } from "@/src/features/trades/trades.service";
 import { countUnread } from "@/src/features/notifications/notifications.service";
 import { countUnreadMessages } from "@/src/features/messages/messages.service";
 import { RealtimeProvider } from "@/src/features/realtime/RealtimeProvider";
+import { SideNav } from "@/src/components/layout/SideNav";
+import { TopBar } from "@/src/components/layout/TopBar";
 
 const syne = Syne({ variable: "--font-syne", subsets: ["latin"] });
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
@@ -33,28 +34,30 @@ export default async function RootLayout({
         countUnreadMessages(session.user.id),
       ])
     : [0, 0, 0, 0];
+
+    const navUser =session?{
+      name:session.user.name,
+      gold,
+      role:session.user.role,
+      incomingTrades,
+      unreadNotifications,
+      unreadMessages
+    }:null
+
   return (
     <html lang="en">
       <body
         className={`${syne.variable} ${figtree.variable} bg-paper font-sans text-ink antialiased`}
       >
         <RealtimeProvider userId={session?.user.id ?? null}>
-          <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-5 sm:px-6">
-            <TopNav
-              user={
-                session
-                  ? {
-                      name: session.user.name,
-                      gold,
-                      role: session.user.role,
-                      incomingTrades,
-                      unreadNotifications,
-                      unreadMessages,
-                    }
-                  : null
-              }
-            />{" "}
-            <main className="mt-6">{children}</main>
+          <div className="min-h-screen lg:grid lg:grid-cols-[88px_minmax(0,1fr)]">
+            <SideNav user={navUser} />
+            <div className="min-w-0 px-4 pt-5 sm:px-8 lg:pb-16">
+              <div className="mx-auto max-w-[1280px]">
+ <TopBar user={navUser} />
+                <main className="mt-6">{children}</main>
+              </div>
+            </div>
           </div>
         </RealtimeProvider>
       </body>

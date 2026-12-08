@@ -43,9 +43,9 @@ export const RARITY_META: Record<
   RarityName,
   { label: string; tier: number; block: string }
 > = {
-  COMMON: { label: "Common", tier: 1, block: "bg-gold-100" },
-  RARE: { label: "Rare", tier: 2, block: "bg-gold-200" },
-  EPIC: { label: "Epic", tier: 3, block: "bg-gold-400" },
+  COMMON: { label: "Common", tier: 1, block: "bg-[#fde6f0]" },
+  RARE: { label: "Rare", tier: 2, block: "bg-[#f9cde1]" },
+  EPIC: { label: "Epic", tier: 3, block: "bg-[#f09fc6]" },
   LEGENDARY: { label: "Legendary", tier: 4, block: "holo" },
   MYTHIC: { label: "Mythic", tier: 5, block: "holo-ink" },
 };
