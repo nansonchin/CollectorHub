@@ -10,13 +10,28 @@ import { countUnreadMessages } from "@/src/features/messages/messages.service";
 import { RealtimeProvider } from "@/src/features/realtime/RealtimeProvider";
 import { SideNav } from "@/src/components/layout/SideNav";
 import { TopBar } from "@/src/components/layout/TopBar";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/src/lib/site";
 
 const syne = Syne({ variable: "--font-syne", subsets: ["latin"] });
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "CollectorHub",
-  description: "Collect, trade and complete your card collection",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default async function RootLayout({

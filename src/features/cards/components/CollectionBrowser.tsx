@@ -126,10 +126,21 @@ export function CollectionBrowser({
                   const isSelected = c.number === selected;
                   return (
                     <li key={c.id}>
-                      <button
-                        type="button"
-                        onClick={() => select(c.number)}
-                        aria-pressed={isSelected}
+                      <a
+                        href={`/cards/${c.number}`}
+                        onClick={(e) => {
+                          if (
+                            e.metaKey ||
+                            e.ctrlKey ||
+                            e.shiftKey ||
+                            e.button !== 0
+                          )
+                            return;
+                            // prevent go to /cards page but keep href for seo google bots crawl
+                          e.preventDefault();
+                          select(c.number);
+                        }}
+                        aria-current={isSelected ? "true" : undefined}
                         className={`block w-full rounded-[28px] text-left ${focusRing}`}
                       >
                         <CardTile
@@ -137,7 +148,7 @@ export function CollectionBrowser({
                           selected={isSelected}
                           owned={owned ? owned[c.id ?? 0] : null}
                         />
-                      </button>
+                      </a>
                     </li>
                   );
                 })}

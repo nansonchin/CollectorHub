@@ -15,6 +15,15 @@ import { CollectionFilters } from "@/src/features/cards/components/CollectionFil
 import { getOwnedQuantities } from "@/src/features/economy/economy.service";
 import { getSession } from "@/src/lib/session";
 import Link from "next/link";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Card collection · CollectorHub",
+  description:
+    "Browse every CollectorHub card. Filter by element and rarity, and see attack, defense and art for each card.",
+  alternates: { canonical: "/collection" },
+};
+
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
